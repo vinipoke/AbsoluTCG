@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Politique de confidentialité | AbsoluTCG</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;color:#17233c;background:#f4f7fb}body{margin:0}main{max-width:760px;margin:36px auto;padding:30px;background:#fff;border-radius:18px;box-shadow:0 8px 30px #17233c12}h1,h2{line-height:1.25;color:#13284a}h1{font-size:2rem}h2{font-size:1.25rem;margin-top:30px}a{color:#185abc}small{color:#526179}ul{padding-left:24px}@media(max-width:800px){main{margin:0;padding:22px;border-radius:0}}@media(prefers-color-scheme:dark){:root{color:#e6ecf5;background:#10192a}main{background:#17243a}h1,h2{color:#e8f0ff}a{color:#a9c9ff}small{color:#b6c5d8}}
+</style>
+</head>
+<body><main>
+<p><a href="./">← Retour à AbsoluTCG</a></p>
+<h1>Politique de confidentialité d’AbsoluTCG</h1>
+<p><small>Dernière mise à jour : 9 décembre 2026</small></p>
+<p>AbsoluTCG est une application personnelle de gestion de collection de cartes et de produits Pokémon. Son interface est hébergée sur GitHub Pages. Les données de collection ne sont pas publiées dans le dépôt GitHub de l’application.</p>
+<h2>1. Données traitées</h2>
+<p>Selon l’utilisation de l’application, AbsoluTCG enregistre notamment les cartes et produits possédés, leurs quantités, prix d’achat, cotations, historiques et paramètres de gestion. Un code PIN local peut être configuré : l’application en conserve une empreinte dérivée, et non le PIN en clair.</p>
+<h2>2. Stockage local et Google Drive</h2>
+<p>Les données sont d’abord conservées localement dans le navigateur ou l’application installée. Lorsque l’utilisateur active la synchronisation, une copie de la collection est enregistrée dans l’espace applicatif privé <code>appDataFolder</code> de son propre compte Google Drive. Cette synchronisation peut remplacer des versions locales ou distantes selon les actions et les confirmations de l’utilisateur.</p>
+<p>AbsoluTCG demande uniquement l’autorisation Google <code>https://www.googleapis.com/auth/drive.appdata</code>, destinée aux données propres à l’application. L’application ne demande pas l’accès général aux autres fichiers Google Drive.</p>
+<h2>3. Authentification et sécurité</h2>
+<p>L’accès à Google Drive utilise l’autorisation OAuth de Google. AbsoluTCG ne reçoit pas le mot de passe du compte Google. Les jetons d’accès Google sont utilisés pour communiquer avec l’API Google Drive. Le verrouillage par PIN est une protection d’interface locale, et non un chiffrement des données.</p>
+<p><strong>Important :</strong> les données de collection synchronisées ne bénéficient pas actuellement d’un chiffrement de bout en bout propre à AbsoluTCG. Elles bénéficient des protections fournies par Google Drive. Il est recommandé d’activer la validation en deux étapes du compte Google et de conserver des sauvegardes JSON.</p>
+<h2>4. Cotations et services tiers</h2>
+<p>Pour afficher les informations de cartes, images et cotations, AbsoluTCG peut interroger des services externes, notamment des API de données Pokémon et RapidAPI/TCGGO. Les requêtes peuvent contenir les identifiants des cartes ou produits recherchés. La clé RapidAPI est conservée localement sur l’appareil et n’est pas incluse dans la sauvegarde Google Drive prévue par l’application.</p>
+<h2>5. Partage et publicité</h2>
+<p>AbsoluTCG n’intègre pas de fonctionnalité de vente de données de collection ni de partage public automatique de l’inventaire. Les services tiers utilisés peuvent traiter des données techniques de connexion conformément à leurs propres politiques.</p>
+<h2>6. Conservation, suppression et contrôle</h2>
+<p>L’utilisateur peut exporter ses données au format JSON, effacer les données locales du navigateur et révoquer l’autorisation d’accès Google depuis les paramètres de son compte Google. La révocation de l’accès ne supprime pas nécessairement les données déjà enregistrées dans l’espace applicatif Drive ; leur suppression doit être gérée séparément. La désinstallation ou la suppression des données locales peut entraîner une perte des informations non sauvegardées.</p>
+<h2>7. Évolution de cette politique</h2>
+<p>Cette politique pourra être mise à jour si les fonctionnalités, le stockage ou les mécanismes de sécurité d’AbsoluTCG évoluent.</p>
+<h2>8. Contact</h2>
+<p>Pour toute question concernant AbsoluTCG ou cette politique : <a href="mailto:vincentpapillon@gmail.com">vincentpapillon@gmail.com</a>.</p>
+</main></body></html>
