@@ -1,5 +1,5 @@
 // AbsoluTCG V11 : cache only application shell, never API requests or personal data.
-const CACHE = 'absolutcg-shell-v14-3';
+const CACHE = 'absolutcg-shell-v14-4';
 const ASSETS = [
   './',
   './index.html',
