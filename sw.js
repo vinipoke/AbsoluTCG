@@ -1,6 +1,16 @@
 // AbsoluTCG V11 : cache only application shell, never API requests or personal data.
-const CACHE='absolutcg-shell-v13-1';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./drive.js','./icon-192.png','./icon-512.png'];
+const CACHE = 'absolutcg-shell-v13-icons-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './drive.js',
+  './manifest.webmanifest',
+  './absol-any-192-v3.png',
+  './absol-any-512-v3.png',
+  './absol-maskable-192-v3.png',
+  './absol-maskable-512-v3.png',
+  './absol-favicon-v3.ico'
+];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
