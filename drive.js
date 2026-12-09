@@ -24,7 +24,7 @@ async function driveAuthorize(interactive=true){if(driveToken)return driveToken;
   const client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,
    callback:r=>{if(r.error||!r.access_token)return reject(Error(r.error||'Connexion annulée'));driveToken=r.access_token;driveBadge('checking','Connecté à Google, vérification…');resolve(driveToken)},
    error_callback:e=>reject(Error(e.message||e.type||'Connexion interrompue'))});
-  client.requestAccessToken({prompt:'consent'});
+  client.requestAccessToken({prompt:''});
  })}
 async function driveFetch(path,opts={}){const token=await driveAuthorize(false);const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}});
  if(r.status===401){driveToken=null;driveBadge('disconnected','Session expirée : reconnecte Google')}if(!r.ok)throw Error('Google Drive HTTP '+r.status+' : '+(await r.text()).slice(0,180));return r}
