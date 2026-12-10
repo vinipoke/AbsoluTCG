@@ -8,6 +8,7 @@ const ASSETS = [
   './biometric.js',
   './quick-ui.js',
   './analysis.js',
+  './quota.js',
   './manifest.webmanifest',
   './absol-any-192-v3.png',
   './absol-any-512-v3.png',
