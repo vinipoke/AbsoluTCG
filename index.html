@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V15.1 – Ma collection</title>
+<title>AbsoluTCG V15.2 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -168,6 +168,8 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
 .an-series{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;max-height:180px;overflow:auto}.an-series label{display:flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #3b536d;border-radius:9px;font-size:12px}.an-series input{width:auto}
 .an-split{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.an-donut{width:190px;height:190px;border-radius:50%;flex:none;display:grid;place-items:center}.an-donut span{background:#17243a;width:115px;height:115px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:700}.an-legend{display:grid;gap:8px;flex:1;min-width:150px}.an-legend button{text-align:left;padding:10px;border:1px solid #3c536b;background:#20334b;border-radius:9px}.an-bar{display:grid;grid-template-columns:minmax(110px,1fr) 2fr auto;gap:9px;align-items:center;margin:9px 0;font-size:12px}.an-track{height:10px;background:#2a3d55;border-radius:9px;overflow:hidden}.an-track i{display:block;height:100%;background:#79b8d9;border-radius:9px}
 @media(max-width:600px){#nav button{font-size:9px}#nav .nav-art{width:30px;height:30px}#nav .nav-art svg{width:27px;height:27px}.an-donut{width:155px;height:155px}.an-donut span{width:95px;height:95px}}
+
+.api-quota{border:1px solid #567f8f;background:#203c50;color:#c4f1ec;border-radius:12px;padding:9px 12px;font-size:12px;white-space:nowrap;cursor:pointer}.api-quota:hover{background:#2b5269}.api-quota.warn{border-color:#e5b25f;color:#f3d5a2}.api-quota.danger{border-color:#ed8b96;color:#ffd0d4}.api-panel{margin:12px 0}.api-panel h3{margin:0 0 8px}@media(max-width:600px){.api-quota{padding:8px 9px;font-size:11px}#headerActions{flex-wrap:wrap}#abQuickBar{min-width:0}}
 </style>
 </head>
 <body class="ab-locked">
@@ -180,7 +182,7 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.1</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.2</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -284,7 +286,7 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
   <p class="hint">Prix Cardmarket <b>FR Near Mint</b> (offre FR NM la moins chère), récupéré par extension entière (≈ 2 requêtes pour 161 cartes). Cote = médiane des relevés FR des 7 derniers jours, pour lisser une offre bradée. Clé gratuite : RapidAPI → « Pokemon TCG API » (tcggopro) → plan gratuit → copie la valeur <b>X-RapidAPI-Key</b>.</p>
   <div class="row"><input id="tgKey" type="password" placeholder="Clé RapidAPI" style="flex:1" autocomplete="off"><button id="btnTg" class="p">Tester</button></div>
   <div class="row hint">Lissage de la cote FR : médiane des relevés sur <select id="frDays"><option value="1">1 jour (1er prix du jour, brut)</option><option value="3">3 jours</option><option value="7">7 jours</option><option value="14">14 jours</option></select></div>
-  <div class="row hint" id="tgUse"></div>
+  <div class="panel api-panel"><h3>📡 Quota RapidAPI</h3><p id="apiQuotaDetails" class="hint" aria-live="polite">Aucune mesure.</p><label class="row hint">Limite locale de sécurité (requêtes par jour) : <input id="apiQuotaLimit" type="number" min="1" max="100000" value="100" style="width:105px"></label><p class="hint">La limite s'applique aux requêtes TCGGO de cet appareil. Le compteur réel du compte est utilisé si RapidAPI transmet l'en-tête « x-ratelimit-requests-remaining ». Si ce quota n'est pas communiqué, le nombre restant réel est inconnu. La limite locale ne couvre pas les autres appareils ni les appels réalisés hors AbsoluTCG.</p></div><div class="row hint" id="tgUse"></div>
   <div class="row hint">ID TCGGO de l'extension sélectionnée (auto si vide) : <input id="tgEp" style="width:110px" inputmode="numeric"></div>
   <pre id="tgOut" class="hint" style="white-space:pre-wrap;margin:0"></pre>
   <div class="row"><button type="button" id="btnTgS" class="s">Tester le scellé (1 requête)</button></div>
@@ -382,9 +384,9 @@ async function diag(){const out=$('diagOut');const L=t=>out.textContent+=t+'\n';
 /* ---------- TCGGO (prix FR NM Cardmarket via RapidAPI) ---------- */
 const TG_HOST='pokemon-tcg-api.p.rapidapi.com';
 function tgCount(){const d=today();const c=U.settings.tgUse||(U.settings.tgUse={d,n:0});if(c.d!==d){c.d=d;c.n=0}return c}
-async function tg(path){const key=(U.settings.tgKey||'').trim();if(!key)throw new Error('clé RapidAPI absente');tgCount().n++;saveU(false);
+async function tg(path){const key=(U.settings.tgKey||'').trim();if(!key)throw new Error('clé RapidAPI absente');if(typeof apiQuotaBefore==='function')apiQuotaBefore();tgCount().n++;if(typeof apiQuotaStarted==='function')apiQuotaStarted();saveU(false);
  const r=await fetch('https://'+TG_HOST+path,{headers:{'x-rapidapi-key':key,'x-rapidapi-host':TG_HOST}});
- const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem!=null){U.settings.tgRemaining=rem;}
+ const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem!=null){U.settings.tgRemaining=rem;}if(typeof apiQuotaResponse==='function')apiQuotaResponse(r);
  if(r.status===429)throw new Error('quota gratuit atteint (429)');if(r.status===401||r.status===403)throw new Error('clé refusée ou non abonnée au plan ('+r.status+')');
  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const arr=j=>Array.isArray(j)?j:(j?.data||j?.results||[]);
@@ -852,7 +854,7 @@ function renderRules(){const box=$('rulesBox');if(!box)return;$('rulesOn').check
   <label>Minimum (€, 0 = aucun)<input data-f="min" type="number" step="0.1" min="0" max="100000" value="${r.min??0}"></label>
   <div class="acts"><button type="button" class="s" data-a="up" ${i===0?'disabled':''} aria-label="Monter">↑</button><button type="button" class="s" data-a="down" ${i===rs.length-1?'disabled':''} aria-label="Descendre">↓</button><button type="button" class="s" data-a="del" aria-label="Supprimer">🗑</button></div>
   <div class="prev">Exemples : ${ex}${cur?` · s'applique à <b>${n}</b> carte(s) de « ${esc(cur.name)} »`:''}</div></div>`}).join('')||'<p class="hint">Aucune règle.</p>'}
-function renderSettings(){renderRules();renderSRules();$('frDays').value=String(smoothDays());$('tgUse').textContent='Requêtes TCGGO envoyées aujourd\'hui par AbsoluTCG : '+tgCount().n+' / 100'+(U.settings.tgRemaining!=null?' · restantes selon RapidAPI : '+U.settings.tgRemaining:'');$('tgKey').value=U.settings.tgKey||'';$('ovDays').value=U.settings.ovDays??30;$('tgEp').value=(U.settings.tgEp||{})[U.active]||'';$('optSkipLow').checked=U.settings.skipLow!==false;$('optRef').checked=U.settings.useRef!==false;$('optField').value=U.settings.field;$('optTp').checked=U.settings.tp;$('optUsd').value=U.settings.usd;}
+function renderSettings(){renderRules();renderSRules();$('frDays').value=String(smoothDays());$('tgUse').textContent='Requêtes locales du jour : '+tgCount().n;$('tgKey').value=U.settings.tgKey||'';$('ovDays').value=U.settings.ovDays??30;$('tgEp').value=(U.settings.tgEp||{})[U.active]||'';$('optSkipLow').checked=U.settings.skipLow!==false;$('optRef').checked=U.settings.useRef!==false;$('optField').value=U.settings.field;$('optTp').checked=U.settings.tp;$('optUsd').value=U.settings.usd;}
 $('optField').onchange=e=>{U.settings.field=e.target.value;saveU();toast('Méthode modifiée')};
 $('optSkipLow').onchange=e=>{U.settings.skipLow=e.target.checked;saveU()};$('optRef').onchange=e=>{U.settings.useRef=e.target.checked;saveU();render()};
 $('optTp').onchange=e=>{U.settings.tp=e.target.checked;saveU()};
@@ -913,6 +915,7 @@ $('btnReset').onclick=()=>{if(confirm('Vider le cache (catalogue + prix) ? Ta co
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="./analysis.js?v=15.1" defer></script>
+<script src="./quota.js?v=15.2" defer></script>
 <script src="./drive.js?v=14.4" defer></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
