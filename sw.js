@@ -1,5 +1,5 @@
 // AbsoluTCG V11 : cache only application shell, never API requests or personal data.
-const CACHE = 'absolutcg-shell-v15-5-1';
+const CACHE = 'absolutcg-shell-v15-6';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './biometric.js',
   './quick-ui.js',
   './analysis.js',
+  './dashboard.js',
   './quota.js',
   './manifest.webmanifest',
   './absol-any-192-v3.png',
