@@ -15,6 +15,9 @@ const ASSETS = [
   './absol-maskable-192-v3.png',
   './absol-maskable-512-v3.png',
   './absol-favicon-v3.ico'
+  './rgb-R.webp',
+'./rgb-G.webp',
+'./rgb-B.webp',
 ];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
