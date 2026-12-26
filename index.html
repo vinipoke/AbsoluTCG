@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V15.6.4 – Ma collection</title>
+<title>AbsoluTCG V15.6.5 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -220,7 +220,7 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.6.4</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.6.5</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -1324,7 +1324,7 @@ $('abCacheImport').onchange=async e=>{
 <script src="./analysis.js?v=15.1" defer></script>
 <script src="./dashboard.js?v=15.6" defer></script>
 <script src="./quota.js?v=15.2" defer></script>
-<script src="./drive.js?v=14.4" defer></script>
+<script src="./drive.js?v=15.6.5" defer></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));

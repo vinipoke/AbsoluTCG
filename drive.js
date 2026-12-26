@@ -1,8 +1,9 @@
-/* AbsoluTCG V13 - conservative Google Drive appDataFolder sync */
+/* AbsoluTCG V15.6.5 - conservative collection sync and price-cache reconciliation */
 const GOOGLE_CLIENT_ID='1088261213668-d6gjpioqff0ck1lilqhe3jugmtntvg74.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DRIVE_NAME='absolutcg-collection-v12.json'; // preserve V12 remote file
 const DRIVE_META='absolutcg_sync_v13';
+const DRIVE_BASE='absolutcg_sync_base_v15_6_5';
 const DRIVE_AUTO='absolutcg_auto_v13';
 let driveToken=null,driveBusy=false,driveTimer=null,driveMeta=null,driveState='disconnected';
 try{driveMeta=JSON.parse(localStorage.getItem(DRIVE_META)||'null')}catch(e){}
@@ -14,9 +15,49 @@ function driveSetAuto(v){localStorage.setItem(DRIVE_AUTO,v?'1':'0');document.get
 function driveCleanData(){const data=JSON.parse(JSON.stringify(U));data.settings=data.settings||{};
  for(const k of ['tgKey','tgRemaining','tgProdPath','autoSync'])delete data.settings[k];
  return{schema:'AbsoluTCG-Drive-v1',savedAt:new Date().toISOString(),data}}
-function driveCanonical(payload){const x=JSON.parse(JSON.stringify(payload.data));delete x.updated;return JSON.stringify(x)}
+function driveCanonical(payload){
+ const x=JSON.parse(JSON.stringify(payload.data));delete x.updated;
+ // Device-specific preferences and request counters do not define collection changes.
+ for(const k of ['gView','tgUse','tgEp','tgRemaining','tgProdPath','autoSync'])delete x.settings?.[k];
+ return JSON.stringify(driveStable(x));
+}
+function driveStable(x){if(Array.isArray(x))return x.map(driveStable);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,driveStable(x[k])]));return x}
+function driveBaseSave(payload){try{localStorage.setItem(DRIVE_BASE,JSON.stringify(payload.data))}catch(e){console.warn('Base de synchronisation non enregistrée',e)}}
+function driveBaseRead(){try{return JSON.parse(localStorage.getItem(DRIVE_BASE)||'null')}catch(e){return null}}
+function driveMergeThreeWay(local,remote,base){
+ if(!base)return null;
+ const same=(a,b)=>JSON.stringify(driveStable(a))===JSON.stringify(driveStable(b));
+ const result=JSON.parse(JSON.stringify(local));
+ // Merge quantities and card properties only when there is no conflicting edit to the same card.
+ for(const field of ['owned','graded','sealed','obs','tracked']){
+  const l=local[field],r=remote[field],b=base[field];
+  if(same(l,r))continue;
+  if(same(l,b)){result[field]=r;continue}
+  if(same(r,b))continue;
+  if(field==='owned'){
+   const merged={...l};
+   for(const key of new Set([...Object.keys(l||{}),...Object.keys(r||{}),...Object.keys(b||{})])){
+    const lv=l?.[key],rv=r?.[key],bv=b?.[key];
+    if(same(lv,rv))continue;
+    if(same(lv,bv)){if(rv===undefined)delete merged[key];else merged[key]=rv}
+    else if(!same(rv,bv))return null;
+   }
+   result.owned=merged;
+  }else return null;
+ }
+ // Never merge differing settings, observations, or histories blindly.
+ for(const field of ['settings','history']){
+  if(same(local[field],remote[field]))continue;
+  if(same(local[field],base[field]))result[field]=remote[field];
+  else if(!same(remote[field],base[field])){
+   if(field==='history')result.history=local.history||[];
+   else return null;
+  }
+ }
+ result.updated=new Date().toISOString();return result;
+}
 async function driveHash(payload){const raw=new TextEncoder().encode(driveCanonical(payload));const digest=await crypto.subtle.digest('SHA-256',raw);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
-function driveSaveMeta(file,hash){driveMeta={id:file.id,modifiedTime:file.modifiedTime,hash};localStorage.setItem(DRIVE_META,JSON.stringify(driveMeta))}
+function driveSaveMeta(file,hash,payload){driveMeta={id:file.id,modifiedTime:file.modifiedTime,hash};localStorage.setItem(DRIVE_META,JSON.stringify(driveMeta));if(payload)driveBaseSave(payload)}
 async function driveAuthorize(interactive=true){if(driveToken)return driveToken;
  if(!interactive)throw Error('Connecte-toi à Google pour synchroniser.');
  if(!window.google?.accounts?.oauth2)throw Error('Google Identity Services indisponible : vérifie Internet.');
@@ -53,29 +94,41 @@ async function driveSync(mode='auto'){
   if(mode==='backup'){if(!remoteData){driveBadge('pending','Aucune sauvegarde distante');return}driveDownload(remoteData,'AbsoluTCG_sauvegarde_Drive.json');driveBadge('synced','Copie Drive téléchargée');return}
   if(mode==='pull'){
    if(!remoteData){driveBadge('pending','Aucune sauvegarde sur Drive');return}
-   if(localHash===remoteHash){driveSaveMeta(remote,remoteHash);driveBadge('synced','Synchronisé : versions identiques');return}
+   if(localHash===remoteHash){driveSaveMeta(remote,remoteHash,remoteData);driveBadge('synced','Synchronisé : versions identiques');return}
    if(!confirm('Récupérer la version Google Drive et REMPLACER les données locales ?\nExporte d’abord une sauvegarde JSON si nécessaire.')){driveBadge('pending','Récupération annulée');return}
-   driveDownload(local,'AbsoluTCG_sauvegarde_locale_avant_recuperation.json');driveRestore(remoteData);driveSaveMeta(remote,remoteHash);location.reload();return;
+   driveDownload(local,'AbsoluTCG_sauvegarde_locale_avant_recuperation.json');driveRestore(remoteData);driveSaveMeta(remote,remoteHash,remoteData);location.reload();return;
   }
   if(mode==='push'){
-   if(remote&&localHash===remoteHash){driveSaveMeta(remote,localHash);driveBadge('synced','Synchronisé : versions identiques');return}
+   if(remote&&localHash===remoteHash){driveSaveMeta(remote,localHash,local);driveBadge('synced','Synchronisé : versions identiques');return}
    if(!confirm('Envoyer CETTE collection sur Google Drive et remplacer la version distante ?\nEn cas de conflit, une sauvegarde distante sera téléchargée.')){driveBadge('pending','Envoi annulé');return}
    if(remoteData)driveDownload(remoteData,'AbsoluTCG_sauvegarde_Drive_avant_remplacement.json');
    const latest=remote?await driveVersion(remote):await driveLocate();
    if((latest?.modifiedTime||null)!==(remote?.modifiedTime||null))throw Error('Drive a changé pendant la confirmation. Opération annulée.');
-   await driveWrite(local,remote);const now=await driveLocate();driveSaveMeta(now,localHash);driveBadge('synced','Sauvegarde manuelle envoyée');return;
+   await driveWrite(local,remote);const now=await driveLocate();driveSaveMeta(now,localHash,local);driveBadge('synced','Sauvegarde manuelle envoyée');return;
   }
   // Automatic mode never overwrites when there is no known common baseline.
-  if(remote&&localHash===remoteHash){driveSaveMeta(remote,localHash);driveBadge('synced','✓ Synchronisé');return}
+  if(remote&&localHash===remoteHash){driveSaveMeta(remote,localHash,local);driveBadge('synced','✓ Synchronisé');return}
   if(!known&&remote){driveBadge('conflict','⚠ Versions différentes sans historique commun. Choisis Envoyer ou Récupérer après sauvegarde.');return}
-  if(localDirty&&remoteDirty){driveBadge('conflict','⚠ Conflit : modifications sur deux appareils. Aucun écrasement automatique.');return}
-  if(remoteDirty){localStorage.setItem('absolutcg_last_auto_backup',JSON.stringify(local));driveRestore(remoteData);driveSaveMeta(remote,remoteHash);driveBadge('synced','✓ Données récupérées depuis Drive');location.reload();return}
+  if(localDirty&&remoteDirty){
+     const base=driveBaseRead();
+     const merged=driveMergeThreeWay(local.data,remoteData.data,base);
+     if(!merged){driveBadge('conflict','⚠ Conflit réel : modifications incompatibles. Sauvegarde les deux versions avant de choisir.');return}
+     const payload={schema:'AbsoluTCG-Drive-v1',savedAt:new Date().toISOString(),data:merged};
+     const latest=await driveVersion(remote);
+     if(latest.modifiedTime!==remote.modifiedTime)throw Error('Drive a changé pendant la fusion. Aucun écrasement.');
+     driveDownload(local,'AbsoluTCG_sauvegarde_locale_avant_fusion.json');
+     await driveWrite(payload,remote);
+     const now=await driveLocate();const hash=await driveHash(payload);
+     driveRestore(payload);driveSaveMeta(now,hash,payload);
+     driveBadge('synced','✓ Modifications compatibles fusionnées');location.reload();return;
+    }
+  if(remoteDirty){localStorage.setItem('absolutcg_last_auto_backup',JSON.stringify(local));driveRestore(remoteData);driveSaveMeta(remote,remoteHash,remoteData);driveBadge('synced','✓ Données récupérées depuis Drive');location.reload();return}
   if(localDirty){
    if(!remote&&!known){driveBadge('pending','Première sauvegarde : utilise Envoyer vers Drive une fois.');return;}
    const latest=remote?await driveVersion(remote):await driveLocate();
    if((latest?.modifiedTime||null)!==(remote?.modifiedTime||null))throw Error('Drive a changé : envoi suspendu, relance la vérification.');
    if(await driveHash(driveCleanData())!==localHash){driveBadge('pending','La collection a changé pendant la vérification : nouvel essai');setTimeout(()=>driveSync('auto'),1000);return;}
-   await driveWrite(local,remote);const now=await driveLocate();driveSaveMeta(now,localHash);driveBadge('synced','✓ Modifications envoyées sur Drive');return;
+   await driveWrite(local,remote);const now=await driveLocate();driveSaveMeta(now,localHash,local);driveBadge('synced','✓ Modifications envoyées sur Drive');return;
   }
   driveBadge('synced','✓ Synchronisé');
  }catch(e){driveBadge('error','Erreur de synchronisation : '+e.message);console.error(e)}
@@ -138,7 +191,11 @@ async function priceTransfer(mode){
    if(!Object.keys(local.sets).length)throw Error('Aucune cotation locale à envoyer.');
    let remoteData=null;if(remote)remoteData=await priceRead(remote);
    const remoteMax=remoteData?priceNewest(remoteData):0,localMax=priceNewest(local);
-   if(remoteMax>localMax)throw Error('Drive contient des cotations plus récentes : envoi bloqué. Récupère-les d’abord.');
+   if(remoteMax>localMax)throw Error('Drive contient des cotations plus récentes : récupère-les d’abord.');
+     // Preserve remote-only series and historical prices when sending.
+     if(remoteData){for(const [id,d] of Object.entries(remoteData.sets)){
+       local.sets[id]=local.sets[id]?(typeof abMergeSet==='function'?abMergeSet(d,local.sets[id]):(Date.parse(d.at||0)>Date.parse(local.sets[id].at||0)?d:local.sets[id])):d;
+     }}
    if(!confirm('Envoyer les cotations de cet appareil sur Google Drive ?\nLa collection, les quantités et les clés API ne sont pas modifiées.'))return;
    const latest=remote?await driveVersion(remote):await priceLocate();
    if((latest?.modifiedTime||null)!==(remote?.modifiedTime||null))throw Error('Les cotations Drive ont changé : envoi annulé.');
@@ -148,7 +205,7 @@ async function priceTransfer(mode){
    const incoming=await priceRead(remote);const newer=[];const older=[];
    for(const [id,d] of Object.entries(incoming.sets)){
     if(!d||d.id!==id||!Array.isArray(d.cards)||!d.at)continue;
-    const here=C.data[id];if(!here||Date.parse(d.at)>Date.parse(here.at||0))newer.push([id,d]);
+    const here=C.data[id];if(!here||Date.parse(d.at)>Date.parse(here.at||0)||Date.parse(d.tgAt||0)>Date.parse(here.tgAt||0))newer.push([id,d]);
     else older.push(id);
    }
    if(!newer.length){priceMessage('Aucune cotation distante plus récente. '+older.length+' extension(s) déjà à jour.');return}
@@ -157,7 +214,7 @@ async function priceTransfer(mode){
    const backup=localStorage.getItem(CKEY);
    if(backup!=null)localStorage.setItem('absolutcg_price_cache_backup_v1',backup);
    const updated=JSON.parse(JSON.stringify(C));
-   for(const [id,d] of newer)updated.data[id]=d;
+   for(const [id,d] of newer)updated.data[id]=typeof abMergeSet==='function'?abMergeSet(updated.data[id],d):d;
    localStorage.setItem(CKEY,JSON.stringify(updated));
    C=updated;
    priceMessage('✓ '+newer.length+' extension(s) récupérée(s). Rechargement…');
@@ -169,7 +226,7 @@ async function priceTransfer(mode){
 (function initPriceButtons(){
  const anchor=document.getElementById('driveStatus');if(!anchor)return;
  const panel=document.createElement('div');panel.className='panel';panel.id='priceSyncPanel';
- panel.innerHTML='<h3>💶 Cotations sur Google Drive</h3><p class="hint">Transfert manuel du cache des prix, indépendant de la collection. Aucun appel RapidAPI supplémentaire.</p><div class="row"><button type="button" id="pricePush">↑ Envoyer les cotations (PC)</button><button type="button" id="pricePull">↓ Récupérer les cotations (téléphone)</button></div><p class="hint" id="priceSyncStatus" role="status">À utiliser après avoir vérifié les cotations sur le PC.</p>';
+ panel.innerHTML='<h3>💶 Cotations sur Google Drive</h3><p class="hint">Transfert manuel du cache des prix, indépendant de la collection. Aucun appel RapidAPI supplémentaire.</p><div class="row"><button type="button" id="pricePush">↑ Envoyer les cotations (cet appareil)</button><button type="button" id="pricePull">↓ Récupérer les cotations (cet appareil)</button></div><p class="hint" id="priceSyncStatus" role="status">Envoie depuis l’appareil le plus à jour, puis récupère sur l’autre.</p>';
  anchor.parentElement.append(panel);
  document.getElementById('pricePush').addEventListener('click',()=>priceTransfer('push'));
  document.getElementById('pricePull').addEventListener('click',()=>priceTransfer('pull'));
