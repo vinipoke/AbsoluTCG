@@ -94,7 +94,14 @@ if(eye&&typeof abApplyVisibility==='function'){
   eye.title=abHideValue?'Afficher les montants':'Masquer les montants';
   eye.setAttribute('aria-label',eye.title);
  };
- const toggle=eye.onclick;eye.onclick=()=>{toggle();renderDash()};
+ // Read and persist explicitly rather than depending on the previous index click handler.
+ const privacyKey='absolutcg_hide_collection_value_v1';
+ try{abHideValue=localStorage.getItem(privacyKey)==='1'}catch(e){console.warn('Privacy preference unavailable',e)}
+ eye.onclick=()=>{
+  abHideValue=!abHideValue;
+  try{localStorage.setItem(privacyKey,abHideValue?'1':'0')}catch(e){console.warn('Privacy preference could not be saved',e);toast('Impossible de mémoriser le masquage sur cet appareil')}
+  abApplyVisibility();renderDash();
+ };
  abApplyVisibility();
 }
 const home=document.querySelector('#nav [data-tab=dash]');if(home?.lastChild?.nodeType===3)home.lastChild.textContent='Accueil';
