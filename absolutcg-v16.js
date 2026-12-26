@@ -1,4 +1,4 @@
-/* AbsoluTCG V16.0: additive UI. Requires the deployed V15.6.5 index and V15.7.1 dashboard. */
+/* AbsoluTCG V16.1: filters and catalogue controls. */
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -7,24 +7,9 @@ const matches=(q,text)=>words(q).every(w=>norm(text).includes(w));
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const icon=(path)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 const paths={dash:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m6 15 4-4 3 2 5-6"/>',cards:'<rect x="8" y="4" width="12" height="16" rx="3"/><path d="m5 7-2 11a2 2 0 0 0 2 2M11 15h6"/><circle cx="14" cy="10" r="2"/>',graded:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6m-6 4h6v8H9z"/>',sealed:'<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10m-5-16 10 4"/>',settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/>'};
-const finger=icon('<path d="M4 11a8 8 0 0 1 16 0m-13 2v-2a5 5 0 0 1 10 0c0 4-1 7-3 10m-4-9a2 2 0 0 1 4 0c0 3-1 6-3 8m0-8c0 3-1 5-3 7m12-5-1 4M4 14l-1 3"/>');
-const css=document.createElement('style');css.textContent=`
-html.ab-v16{--bg:#0a1220;--panel:#142236;--ink:#edf5fb;--muted:#b0bfd2;--line:#30445b;--accent:#78dfcc}
-.ab-v16 body{background:var(--bg)}.ab-v16 header{background:#101d2e;border-color:#263a51}.ab-v16 .panel,.ab-v16 .tile,.ab-v16 .kpi{background:var(--panel);border-color:var(--line);border-radius:14px}.ab-v16 button.p{background:#1b6158;border-color:#469988}.ab-v16 button.p:hover{background:#26786c}.ab-v16 #nav .nav-art{width:32px;height:32px;color:#93d8d1;transform:none}.ab-v16 #nav .nav-art svg{width:24px;height:24px;filter:none}.ab-v16 #nav button.on{background:#1b3b44;border-color:#488078}.ab-v16 .db-history svg{max-height:270px}.ab-v16 .db-track{height:8px}.ab-v16 .db-donut{outline:1px solid #3b526b;outline-offset:4px}.ab-v16 .db-head h2{letter-spacing:-.035em}.ab-v16 .db-barline{grid-template-columns:minmax(0,1fr) minmax(32px,1.2fr) auto}
-.ab-v16 #lockScreen{background:radial-gradient(ellipse at 50% 10%,#1d434a 0%,#101f33 42%,#0a1220 85%);padding:14px}
-.ab-v16 #lockScreen .lock-card{width:min(415px,100%);padding:clamp(17px,5vw,30px);border-radius:22px;background:#142338;border-color:#38556c}
-.ab-v16 #lockScreen .ab-lock-brand{display:flex;gap:13px;align-items:center;color:#f5fbff;font-size:22px;font-weight:800}.ab-lock-brand img{width:54px;height:54px;object-fit:contain}.ab-v16 #lockScreen h2{font-size:20px;margin:14px 0 8px}.ab-v16 #lockScreen #bioUnlock{display:flex;align-items:center;justify-content:center;gap:9px;background:#a0eadc;color:#102c2e;line-height:1.3;margin-top:12px}.ab-v16 #lockScreen #bioUnlock[hidden]{display:none!important}.ab-v16 #bioUnlock svg{width:22px;height:22px;flex:none}.ab-v16 #lockScreen #bioStatus{margin:5px 0;min-height:0}.ab-v16 #lockScreen #pinForm{margin-top:12px}.ab-v16 #lockScreen #pinCode,.ab-v16 #lockScreen #pinConfirm{background:#0e1b2e;color:#f5fbff;border-color:#56758c}.ab-v16 #lockScreen #pinMessage:empty{display:none}.ab-v16 #lockScreen #pinSubmit{margin-top:10px;background:#263f58}.ab-v16 #lockScreen .ab-lock-note{margin:12px 0 0;color:#aebed0}
-.ab-set-tools{display:flex;flex-wrap:wrap;gap:8px}.ab-set-tools label{display:flex;flex-direction:column;gap:4px;flex:1 1 145px;min-width:0}.ab-set-tools :is(input,select){width:100%;min-width:0}.ab-v16 #setSel{min-width:0!important;max-width:100%}.ab-v16 #tab-cards .panel .row>*{max-width:100%}
-.ab-v16 #cardGrid .tile,.ab-v16 #cardGrid .tile>*{min-width:0;max-width:100%}.ab-v16 #cardGrid .tile .noimg,.ab-v16 #cardGrid .tile .hint,.ab-v16 #cardGrid .tile .tag{overflow-wrap:anywhere}.ab-v16 #cardGrid .qty{flex-wrap:wrap}.ab-v16 #cardGrid .qty button{min-width:28px;min-height:30px}.ab-v16 #cardGrid .tile img{height:auto;width:100%;max-width:100%}.ab-v16 #cardGrid .tile button[data-open]{width:100%}
-@media(max-width:600px){.ab-v16 #cardGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ab-v16 #cardGrid .tile{padding:7px}.ab-v16 #tab-cards .panel{padding:10px}.ab-v16 #cardGrid .qty span{min-width:16px}.ab-v16 #lockScreen .lock-card{margin:auto}}
-`;
-document.head.append(css);document.documentElement.classList.add('ab-v16');
 for(const [key,path] of Object.entries(paths)){const art=document.querySelector('#nav [data-tab='+key+'] .nav-art');if(art)art.innerHTML=icon(path)}
 const lock=el('lockScreen'),unlock=el('bioUnlock'),form=el('pinForm');
 if(lock&&unlock&&form){
- const logo=lock.querySelector('.lock-card>img');if(logo){const brand=document.createElement('div');brand.className='ab-lock-brand';logo.before(brand);brand.append(logo,document.createTextNode('AbsoluTCG'))}
- const status=el('bioStatus');form.before(unlock,status);unlock.innerHTML=finger+'<span>'+ (mobile?'Déverrouiller avec l’empreinte':'Déverrouiller avec Windows Hello')+'</span>';
- const note=lock.querySelector('.lock-card>p:last-child');if(note)note.classList.add('ab-lock-note');
  // Only manage presentation and focus; the existing credential and PIN handlers are untouched.
  const focusBio=()=>{if(lock.hidden||unlock.hidden)return;const active=document.activeElement;if(active===el('pinCode')&&!el('pinCode').value)unlock.focus({preventScroll:true})};
  new MutationObserver(focusBio).observe(lock,{attributes:true,attributeFilter:['hidden']});focusBio();
@@ -97,5 +82,5 @@ for(const [ids,fn] of [[['q','fRar','fOwn','fSort'],renderCards],[['sQ','sType',
 function resetControl(input,ids,fn){const b=document.createElement('button');b.type='button';b.className='s';b.textContent='Réinitialiser';b.addEventListener('click',()=>{for(const id of ids)el(id).value='';fn()});input.parentElement.append(b)}
 resetControl(el('q'),['q','fRar','fOwn'],renderCards);resetControl(el('sQ'),['sQ','sType','sSer'],renderSealed);
 // Keep the installed app's existing version marker unchanged; expose enhancement build in Settings.
-const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V16.0';h.append(b)}
+const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V16.1';h.append(b)}
 })();
