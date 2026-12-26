@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V15.6.3 – Ma collection</title>
+<title>AbsoluTCG V15.6.4 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -199,6 +199,15 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
 .db-head,.db-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.db-head{margin:8px 0 15px}.db-head h2{font-size:24px;margin:0}.db-head p{margin:4px 0}.db-kpis .kpi{min-height:112px;display:flex;flex-direction:column;gap:8px}.db-kpis strong{font-size:clamp(19px,2.1vw,27px);line-height:1.15}.db-sub{font-size:11px;color:#a7bcd2}.db-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.db-section{min-width:0;margin-top:12px}.db-title h2{margin:0}.db-split{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;margin:20px 0}.db-donut{width:205px;height:205px;flex:none;border-radius:50%;display:grid;place-items:center;background:#2a3d55}.db-donut>div{width:126px;height:126px;border-radius:50%;background:#152238;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px}.db-donut b{font-size:18px}.db-donut small{color:#9cacc3;font-size:11px}.db-legend{display:grid;gap:8px;flex:1;min-width:165px}.db-legend button{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #3a526d;border-radius:11px;background:#1b3049;padding:12px;text-align:left;font-size:13px}.db-legend button:hover,.db-legend button:focus-visible{border-color:#8ec6db;background:#26445e}.db-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.db-divider{height:1px;background:#33485e;margin:20px 0}.db-bars{display:grid;gap:13px;margin:18px 0}.db-barline{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,2fr) auto;gap:10px;align-items:center;font-size:12px}.db-barline>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db-track{height:12px;border-radius:10px;background:#2b3e55;overflow:hidden}.db-track i{display:block;height:100%;border-radius:10px}.db-barline b{font-size:12px;white-space:nowrap}.db-range{display:flex;gap:4px;background:#1a2d44;border:1px solid #304963;padding:3px;border-radius:10px}.db-range button{border:0;background:transparent;padding:7px 10px;font-size:12px}.db-range button.on{background:#315b73;color:#f2fcff}.db-history{min-height:180px;margin-top:15px}.db-history svg{overflow:visible}.db-top{display:grid;gap:9px;margin-top:12px}.db-topitem{display:flex;align-items:center;gap:10px;border-bottom:1px solid #2b4059;padding:8px 0}.db-topitem img{width:43px;height:57px;object-fit:contain;border-radius:5px;background:#243952}.db-topitem .db-topmeta{flex:1;min-width:0}.db-topmeta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db-topmeta small{color:#9cacc3}.db-topitem>strong{white-space:nowrap}.db-legacy{display:none!important}
 @media(max-width:800px){.db-layout{grid-template-columns:1fr}.db-kpis .kpi{min-height:100px}.db-donut{width:175px;height:175px}.db-donut>div{width:108px;height:108px}}
 @media(max-width:430px){.db-head h2{font-size:20px}.db-kpis strong{font-size:19px}.db-barline{grid-template-columns:minmax(75px,1fr) minmax(65px,1.4fr) auto;gap:6px}.db-barline b{font-size:11px}.db-donut{width:155px;height:155px}.db-donut>div{width:95px;height:95px}.db-donut b{font-size:14px}.db-range button{padding:6px 7px}}
+  .db-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #abValuePlaceholder{display:none}
+  html.ab-hide-value #abValuePlaceholder{display:block}
+  html.ab-hide-value :is(#kTotal,#dbDonutTotal,#dbSplitInfo,#gSum,#sSum),
+  html.ab-hide-value .panel:has(:is(#dbDonut,#chart,#dbTopSets,#dbTopFive,#anSplit,#anBars)),
+  html.ab-hide-value .db-layout:has(#dbTopSets),
+  html.ab-hide-value .kpi:has(:is(#anValue,#anGain,#kPL)),
+  html.ab-hide-value #tab-analysis :is(th,td):nth-child(n+5){display:none!important}
+  html.ab-hide-value .db-layout:has(#dbCountBars){grid-template-columns:1fr}
 </style>
 </head>
 <body class="ab-locked">
@@ -211,7 +220,7 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.6.3</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V15.6.4</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -226,9 +235,9 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
 
 <!-- TABLEAU DE BORD V15.6 -->
 <section id="tab-dash">
- <div class="db-head"><div><h2>Vue d'ensemble</h2><p class="hint">Une lecture rapide de ta collection, sans modifier les cotations.</p></div><button type="button" id="dbToAnalysis" class="s">Analyse détaillée ↗</button></div>
+ <div class="db-head"><div><h2>Vue d'ensemble</h2><p class="hint">Une lecture rapide de ta collection, sans modifier les cotations.</p></div><div class="db-actions"><button type="button" id="abToggleValue" class="s" aria-pressed="false">Masquer la valeur</button><button type="button" id="dbToAnalysis" class="s">Analyse détaillée ↗</button></div></div>
  <div class="stats db-kpis">
-  <div class="kpi"><small>Valeur totale</small><strong id="kTotal">–</strong><span class="db-sub" id="dbValued">–</span></div>
+  <div class="kpi"><small>Valeur totale</small><strong id="kTotal">–</strong><strong id="abValuePlaceholder">Masquée</strong><span class="db-sub" id="dbValued">–</span></div>
   <div class="kpi"><small>Investissement renseigné</small><strong id="dbInvest">–</strong><span class="db-sub" id="dbInvestCoverage">–</span></div>
   <div class="kpi"><small>Plus / moins-value calculable</small><strong id="kPL">–</strong><span class="db-sub">Uniquement les achats connus</span></div>
   <div class="kpi"><small>Exemplaires possédés</small><strong id="dbCount">–</strong><span class="db-sub" id="dbCountDetail">–</span></div>
@@ -379,6 +388,10 @@ th{color:#b4c5db}th,td{border-bottom-color:#30435b}
   <h3>Mettre à jour les cotes du scellé / des gradées</h3>
   <p class="hint">CSV : <code>nom;cote;date</code> – le nom doit correspondre exactement.</p>
   <div class="row"><input type="file" id="fMan" accept=".csv,text/csv"></div>
+  <h3>Transférer le catalogue et les cotes automatiques</h3>
+  <p class="hint">Exporte depuis l’appareil où les cotes sont visibles, puis importe sur l’autre. Ce JSON contient le catalogue enregistré et les relevés automatiques des cartes. Il ne remplace ni les quantités, ni les cotes manuelles et ne contacte pas RapidAPI.</p>
+  <div class="row"><button type="button" id="abCacheExport">Exporter catalogue et cotes</button><label class="hint" for="abCacheImport">Importer catalogue et cotes</label><input type="file" id="abCacheImport" accept=".json,application/json" style="max-width:100%"></div>
+  <p class="hint" id="abCacheStatus" role="status"></p>
   <h3>Exports et sauvegarde</h3>
   <div class="row"><button id="btnExpCsv">Exporter la collection (CSV)</button><button id="btnExpJson">Sauvegarde complète (JSON)</button><label class="hint">Restaurer : <input type="file" id="fRestore" accept=".json"></label></div>
  </div>
@@ -597,8 +610,8 @@ function snapshot(){const t=totals();const d=today();const p={d,total:+t.total.t
 
 /* cartes */
 function currentSet(){const id=U.active;if(id==='30C-local')return fallbackSet();return C.data[id]||null}
-async function renderSetSelect(){
- await loadSetList();const sel=$('setSel');const sets=C.sets||[];
+async function renderSetSelect(force=false,offline=false){
+ if(!offline)await loadSetList(force);const sel=$('setSel');const sets=C.sets||[];
  if(!U.active){U.active=find30C()||'30C-local';saveU(false)}
  const tracked=new Set(U.tracked);
  const opt=s=>`<option value="${esc(s.id)}" ${s.id===U.active?'selected':''}>${tracked.has(s.id)?'★ ':''}${esc(s.name)} (${esc(s.id)}${s.total?' · '+s.total:''})</option>`;
@@ -1213,6 +1226,92 @@ $('btnExpCsv').onclick=()=>{const rows=[['type','extension','numero','nom','rare
 $('btnExpJson').onclick=()=>dl('pokecote_sauvegarde_'+today()+'.json',JSON.stringify({...U,settings:{...U.settings,tgKey:''}}),'application/json');
 $('fRestore').onchange=async e=>{const t=await readFile(e.target);if(!t)return;try{const x=JSON.parse(t);if(x.v!==2)throw new Error('format');if(!confirm('Remplacer toutes les données locales ?'))return;U=x;U.settings={...U.settings,tgKey:''};saveU(false);await renderSetSelect();render();toast('Sauvegarde restaurée. Reconfigure la clé RapidAPI sur cet appareil.')}catch(err){toast('Fichier invalide')}};
 $('btnReset').onclick=()=>{if(confirm('Vider le cache (catalogue + prix) ? Ta collection est conservée.')){localStorage.removeItem(CKEY);location.reload()}};
+
+/* V15.6.4: local display preference and explicit, offline cache transfer. */
+const AB_HIDE_KEY='absolutcg_hide_collection_value_v1';
+let abHideValue=false;
+try{abHideValue=localStorage.getItem(AB_HIDE_KEY)==='1'}catch(_){}
+function abApplyVisibility(){
+ document.documentElement.classList.toggle('ab-hide-value',abHideValue);
+ $('abToggleValue').setAttribute('aria-pressed',String(abHideValue));
+}
+$('abToggleValue').onclick=()=>{
+ abHideValue=!abHideValue;abApplyVisibility();
+ try{localStorage.setItem(AB_HIDE_KEY,abHideValue?'1':'0')}catch(_){toast('Préférence non mémorisée : stockage local indisponible.')}
+};
+abApplyVisibility();
+const abObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const abSafeKey=k=>typeof k==='string'&&k.length>0&&k.length<250&&!['__proto__','constructor','prototype'].includes(k);
+const abTime=x=>Date.parse(x)||0;
+const abDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x));
+function abValidCache(x){
+ const validHist=h=>h==null||abObj(h)&&Object.entries(h).every(([id,a])=>abSafeKey(id)&&Array.isArray(a)&&a.every(p=>Array.isArray(p)&&abDay(p[0])&&Number.isFinite(p[1])&&p[1]>0));
+ return abObj(x)&&abObj(x.data)&&(x.sets==null||Array.isArray(x.sets)&&x.sets.every(s=>abObj(s)&&abSafeKey(s.id)&&typeof s.name==='string'))&&
+ Object.entries(x.data).every(([id,d])=>abSafeKey(id)&&abObj(d)&&d.id===id&&typeof d.name==='string'&&Array.isArray(d.cards)&&
+ d.cards.every(c=>abObj(c)&&abSafeKey(c.id)&&typeof c.n==='string'&&typeof c.name==='string'&&typeof c.r==='string'&&(c.img==null||typeof c.img==='string')&&(c.tp==null||Number.isFinite(c.tp))&&(c.cm==null||abObj(c.cm))&&(c.tg==null||abObj(c.tg)))&&validHist(d.ph)&&validHist(d.fh));
+}
+function abMergeHist(older,newer){
+ const out=Object.create(null);
+ for(const id of new Set([...Object.keys(older||{}),...Object.keys(newer||{})])){
+  const days=new Map([...(older?.[id]||[]),...(newer?.[id]||[])]);
+  out[id]=[...days].sort(([a],[b])=>a.localeCompare(b)).slice(-120);
+ }
+ return out;
+}
+function abMergeSet(a,b){
+ if(!a)return b;
+ const recent=abTime(b.at)>abTime(a.at),frRecent=abTime(b.tgAt)>abTime(a.tgAt);
+ const [old,now]=recent?[a,b]:[b,a];
+ const [oldFR,nowFR]=frRecent?[a,b]:[b,a];
+ const o=new Map(old.cards.map(x=>[x.id,x])),p=new Map(now.cards.map(x=>[x.id,x]));
+ const afr=new Map(oldFR.cards.map(x=>[x.id,x])),bfr=new Map(nowFR.cards.map(x=>[x.id,x]));
+ const cards=[...new Set([...p.keys(),...o.keys()])].map(id=>{
+  const x=o.get(id),y=p.get(id);
+  return {...x,...y,cm:y?.cm??x?.cm??null,tp:y?.tp??x?.tp??null,
+   img:y?.img??x?.img??null,imgFull:y?.img?y.imgFull:x?.imgFull,
+   tg:bfr.get(id)?.tg??afr.get(id)?.tg??null};
+ });
+ return {...old,...now,cards,ph:abMergeHist(old.ph,now.ph),fh:abMergeHist(oldFR.fh,nowFR.fh),
+  tgAt:nowFR.tgAt??oldFR.tgAt,tgErr:nowFR.tgErr??null,
+  tgN:cards.filter(c=>c.tg?.fr>0).length,extra:cards.filter(c=>c.x).length};
+}
+function abMergeCache(local,incoming){
+ const newer=(Number(incoming.setsAt)||0)>(Number(local.setsAt)||0);
+ const [old,now]=newer?[local,incoming]:[incoming,local];
+ const sets=new Map([...(old.sets||[]),...(now.sets||[])].map(x=>[x.id,x]));
+ const data={...local.data};
+ for(const [id,entry] of Object.entries(incoming.data))data[id]=abMergeSet(Object.hasOwn(data,id)?data[id]:null,entry);
+ return {...local,sets:sets.size?[...sets.values()]:null,setsAt:Math.max(Number(local.setsAt)||0,Number(incoming.setsAt)||0),data};
+}
+$('abCacheExport').onclick=()=>{
+ const n=Object.keys(C.data).length;
+ if(!n){$('abCacheStatus').textContent='Aucune extension chargée à exporter sur cet appareil.';return}
+ dl('absolutcg_catalogue_cotes_'+today()+'.json',JSON.stringify({format:'absolutcg-cache',version:1,cache:C}),'application/json');
+ $('abCacheStatus').textContent=n+' extension(s) exportée(s), sans données de collection ni clé RapidAPI.';
+};
+let abImportBusy=false;
+$('abCacheImport').onchange=async e=>{
+ const input=e.currentTarget,f=input.files[0];input.value='';if(!f)return;
+ const status=$('abCacheStatus');
+ if(abImportBusy||busy){status.textContent='Attends la fin de l’opération en cours, puis réessaie.';return}
+ abImportBusy=true;input.disabled=true;
+ try{
+  if(f.size>25*1024*1024)throw new Error('Fichier trop volumineux.');
+  const obj=JSON.parse(await f.text());
+  if(obj?.format!=='absolutcg-cache'||obj.version!==1||!abValidCache(obj.cache))throw new Error('Choisis le JSON créé avec « Exporter catalogue et cotes ».');
+  if(busy)throw new Error('Attends la fin de l’actualisation, puis réessaie.');
+  const n=Object.keys(obj.cache.data).length;
+  if(!n)throw new Error('Le fichier ne contient aucune extension.');
+  if(!confirm('Importer le catalogue et les cotes de '+n+' extension(s) ? Les quantités et cotes manuelles restent inchangées.'))return;
+  const next=abMergeCache(C,obj.cache);
+  try{localStorage.setItem(CKEY,JSON.stringify(next))}catch(_){throw new Error('Le stockage local ne permet pas d’enregistrer ce catalogue. Rien n’a été remplacé.')}
+  C=next;
+  if(U.active)await renderSetSelect(false,true);
+  render();
+  status.textContent=n+' extension(s) traitée(s). Quantités inchangées, aucune requête RapidAPI.';
+ }catch(err){status.textContent=err instanceof SyntaxError?'Fichier JSON illisible.':err.message}
+ finally{abImportBusy=false;input.disabled=false}
+};
 
 /* démarrage */
 (async()=>{envCheck();await renderSetSelect();render();
