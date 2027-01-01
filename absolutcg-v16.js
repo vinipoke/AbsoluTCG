@@ -1,4 +1,4 @@
-/* AbsoluTCG V16.2: filters and catalogue controls. */
+/* AbsoluTCG V17.0: filters and catalogue controls. */
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -6,7 +6,7 @@ const words=q=>norm(q).split(' ').filter(Boolean);
 const matches=(q,text)=>words(q).every(w=>norm(text).includes(w));
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const icon=(path)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-const paths={dash:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m6 15 4-4 3 2 5-6"/>',cards:'<rect x="8" y="4" width="12" height="16" rx="3"/><path d="m5 7-2 11a2 2 0 0 0 2 2M11 15h6"/><circle cx="14" cy="10" r="2"/>',graded:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6m-6 4h6v8H9z"/>',sealed:'<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10m-5-16 10 4"/>',settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/>'};
+const paths={dash:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m6 15 4-4 3 2 5-6"/>',cards:'<rect x="8" y="4" width="12" height="16" rx="3"/><path d="m5 7-2 11a2 2 0 0 0 2 2M11 15h6"/><circle cx="14" cy="10" r="2"/>',graded:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6m-6 4h6v8H9z"/>',sealed:'<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10m-5-16 10 4"/>',wish:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/>'};
 for(const [key,path] of Object.entries(paths)){const art=document.querySelector('#nav [data-tab='+key+'] .nav-art');if(art)art.innerHTML=icon(path)}
 const lock=el('lockScreen'),unlock=el('bioUnlock'),form=el('pinForm');
 if(lock&&unlock&&form){
@@ -82,5 +82,5 @@ for(const [ids,fn] of [[['q','fRar','fOwn','fSort'],renderCards],[['sQ','sType',
 function resetControl(input,ids,fn){const b=document.createElement('button');b.type='button';b.className='s';b.textContent='Réinitialiser';b.addEventListener('click',()=>{for(const id of ids)el(id).value='';fn()});input.parentElement.append(b)}
 resetControl(el('q'),['q','fRar','fOwn'],renderCards);resetControl(el('sQ'),['sQ','sType','sSer'],renderSealed);
 // Keep the installed app's existing version marker unchanged; expose enhancement build in Settings.
-const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V16.2';h.append(b)}
+const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V17.0';h.append(b)}
 })();

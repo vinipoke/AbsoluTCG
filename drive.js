@@ -1,4 +1,4 @@
-/* AbsoluTCG V16.2 - unified collection and price-history sync */
+/* AbsoluTCG V17.0 - unified collection, wishlist and price-history sync */
 const GOOGLE_CLIENT_ID='1088261213668-d6gjpioqff0ck1lilqhe3jugmtntvg74.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DRIVE_NAME='absolutcg-collection-v12.json'; // preserve V12 remote file
@@ -55,7 +55,7 @@ function shared(x){
  if(x?.v!==2||!abObj(x.owned)||!Array.isArray(x.graded)||!Array.isArray(x.sealed)||!Array.isArray(x.obs)||!Array.isArray(x.tracked)||!Array.isArray(x.history))throw Error('Collection non reconnue. Aucune donnée remplacée.');
  if(Object.entries(x.owned).some(([k,v])=>!abSafeKey(k)||!abObj(v)||['q','r'].some(f=>v[f]!=null&&(!Number.isInteger(v[f])||v[f]<0))))throw Error('Quantités invalides dans la collection.');
  for(const key of ['graded','sealed'])if(x[key].some(v=>!abObj(v)||!abSafeKey(v.id)||typeof v.name!=='string')||new Set(x[key].map(v=>v.id)).size!==x[key].length)throw Error('Articles mal identifiés dans la collection.');
- return {v:2,owned:x.owned,graded:x.graded,sealed:x.sealed,obs:x.obs,tracked:[...new Set(x.tracked)].sort(),history:x.history,settings:prefs(x.settings)};
+ return {v:2,owned:x.owned,wish:abObj(x.wish)?x.wish:{},graded:x.graded,sealed:x.sealed,obs:x.obs,tracked:[...new Set(x.tracked)].sort(),history:x.history,settings:prefs(x.settings)};
 }
 const trackKeys=(...maps)=>[...new Set(maps.flatMap(m=>Object.keys(m||{})))].sort();
 const uniq=(a,b)=>[...new Map([...a,...b].map(v=>[JSON.stringify(stable(v)),v])).values()];
@@ -90,7 +90,7 @@ function mergeShared(l,r,b,decisions={}){
  const itemLabel=(k,l,r)=>l?.name||r?.name||k;
  const tracked=[...new Set([...l.tracked,...r.tracked,...(b?.tracked||[])])].filter(k=>b?.tracked.includes(k)?l.tracked.includes(k)&&r.tracked.includes(k):l.tracked.includes(k)||r.tracked.includes(k)).sort();
  // Global dashboard snapshots are derived; keep both variants if dates overlap rather than blocking collection sync.
- const v={v:2,owned:mapMerge(l.owned,r.owned,b?.owned,'owned',labelOf,true),
+ const v={v:2,owned:mapMerge(l.owned,r.owned,b?.owned,'owned',labelOf,true),wish:mapMerge(l.wish,r.wish,b?.wish,'wish',k=>'Souhait · '+labelOf(k),false),
   graded:Object.values(mapMerge(items(l.graded),items(r.graded),items(b?.graded),'graded',itemLabel,true)),
   sealed:Object.values(mapMerge(items(l.sealed),items(r.sealed),items(b?.sealed),'sealed',itemLabel,true)),tracked,
   obs:pick(l.obs,r.obs,b?.obs,'obs','Relevés personnels',true),history:uniq(l.history,r.history).sort((x,y)=>String(x.d).localeCompare(String(y.d))),
@@ -124,7 +124,7 @@ const auto=()=>localStorage.getItem(SYNC_AUTO)==='1';
 function describe(v){if(v===undefined)return 'Absent / supprimé';if(v===null)return 'Non renseigné';if(typeof v!=='object')return String(v);if(v.ov!=null)return eur(v.ov);if(v.q!=null||v.r!=null)return (v.q||0)+' normale(s), '+(v.r||0)+' reverse';if(v.name)return v.name+(v.qty!=null?' · '+v.qty+' ex.':'');return JSON.stringify(v).slice(0,180);}
 function chooseConflicts(rows,migration){
  const d=$('abSyncReview'),box=$('abSyncFields');box.replaceChildren();
- $('abSyncIntro').textContent=migration?'Première synchronisation V16. Les données présentes d’un seul côté sont conservées si aucun historique commun ne permet de prouver une suppression. Vérifie les choix ci-dessous.':'Les modifications sans conflit sont fusionnées. Choisis la valeur à conserver pour chaque différence ci-dessous.';
+ $('abSyncIntro').textContent=migration?'Première synchronisation unifiée. Les données présentes d’un seul côté sont conservées si aucun historique commun ne permet de prouver une suppression. Vérifie les choix ci-dessous.':'Les modifications sans conflit sont fusionnées. Choisis la valeur à conserver pour chaque différence ci-dessous.';
  for(const x of rows){const l=document.createElement('label');l.className='ab-conflict';l.textContent=x.label;const s=document.createElement('select');s.required=true;s.append(new Option('Choisir…',''),new Option('Cet appareil : '+describe(x.lv),'l'),new Option('Drive : '+describe(x.rv),'r'));l.append(s);box.append(l);}
  return new Promise(resolve=>{d.returnValue='';d.addEventListener('close',()=>resolve(d.returnValue==='ok'?Object.fromEntries(rows.map((x,i)=>[x.path,box.querySelectorAll('select')[i].value])):null),{once:true});d.showModal();});
 }
