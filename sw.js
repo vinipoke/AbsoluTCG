@@ -1,14 +1,14 @@
-/* AbsoluTCG V17.0 shell only. No personal data, Google Drive or pricing API caching. */
-const CACHE='absolutcg-shell-v17-0';
+/* AbsoluTCG V17.1 shell only. No personal data, Google Drive or pricing API caching. */
+const CACHE='absolutcg-shell-v17-1';
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html',scope).href;
-const required=['index.html','drive.js?v=17.0','dashboard.js?v=17.0','absolutcg-v16.js?v=17.0','AbsoluTCG_TableauDeBord_V16.1.js?v=3','lock.js?v=14.4','biometric.js?v=14.4','quick-ui.js?v=14.4','analysis.js?v=15.1','quota.js?v=15.2'];
+const required=['index.html','drive.js?v=17.1','dashboard.js?v=17.1','absolutcg-v16.js?v=17.1','AbsoluTCG_TableauDeBord_V16.1.js?v=4','lock.js?v=14.4','biometric.js?v=14.4','quick-ui.js?v=14.4','analysis.js?v=15.1','quota.js?v=15.2'];
 const optional=['manifest.webmanifest?v=14.4','absol-any-192-v3.png','absol-any-512-v3.png','absol-maskable-192-v3.png','absol-maskable-512-v3.png','absol-favicon-v3.ico','rgb-R.webp','rgb-G.webp','rgb-B.webp'];
 const assets=new Set([...required,...optional].map(x=>new URL(x,scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(required.map(x=>new Request(new URL(x,scope),{cache:'reload'})));
- const html=await (await c.match(shell)).text();if(!html.includes('AbsoluTCG V17.0'))throw Error('Version de la page incohérente');
+ const html=await (await c.match(shell)).text();if(!html.includes('AbsoluTCG V17.1'))throw Error('Version de la page incohérente');
  await Promise.allSettled(optional.map(x=>c.add(new Request(new URL(x,scope),{cache:'reload'}))));
  await self.skipWaiting();
 })()));

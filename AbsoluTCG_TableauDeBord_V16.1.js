@@ -1,4 +1,4 @@
-/* AbsoluTCG V17.0 dashboard add-on. Reads local data only. */
+/* AbsoluTCG V17.1 dashboard add-on. Reads local data only. */
 (() => {
 'use strict';
 const dash=document.getElementById('tab-dash'), previous=window.renderDashboardV16;

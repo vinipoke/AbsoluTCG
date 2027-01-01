@@ -1,4 +1,4 @@
-/* AbsoluTCG V17.0: filters and catalogue controls. */
+/* AbsoluTCG V17.1: filters and catalogue controls. */
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -82,5 +82,5 @@ for(const [ids,fn] of [[['q','fRar','fOwn','fSort'],renderCards],[['sQ','sType',
 function resetControl(input,ids,fn){const b=document.createElement('button');b.type='button';b.className='s';b.textContent='Réinitialiser';b.addEventListener('click',()=>{for(const id of ids)el(id).value='';fn()});input.parentElement.append(b)}
 resetControl(el('q'),['q','fRar','fOwn'],renderCards);resetControl(el('sQ'),['sQ','sType','sSer'],renderSealed);
 // Keep the installed app's existing version marker unchanged; expose enhancement build in Settings.
-const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V17.0';h.append(b)}
+const h=document.querySelector('#tab-settings .ab-settings-head');if(h){const b=document.createElement('small');b.className='hint';b.textContent='Interface V17.1';h.append(b)}
 })();

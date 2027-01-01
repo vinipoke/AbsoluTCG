@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V17.0 – Ma collection</title>
+<title>AbsoluTCG V17.1 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -224,6 +224,7 @@ html.ab-v16{--bg:#0a1220;--panel:#142236;--ink:#edf5fb;--muted:#b0bfd2;--line:#3
 .tile .ab-heart{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;background:#0b1324cc;border:1px solid #ffffff55;color:#fff;font-size:18px;line-height:1;display:grid;place-items:center}
 .tile .ab-heart.on{color:#ff6b88;border-color:#ff6b88}
 .tile button.nm{background:none;border:0;padding:0;text-align:left;color:var(--ink);font:inherit;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.tile .ab-own{font-size:12px;font-weight:650;color:#bfe9df}
 .ab-ex input{width:80px}.ab-ex td,.ab-ex th{padding:6px 4px}
 .ab-addv{margin:10px 0}.ab-addv summary{cursor:pointer;font-weight:650;padding:6px 0}
 .ab-addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:6px 0}.ab-addgrid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin:0}
@@ -247,7 +248,7 @@ html.ab-v16{--bg:#0a1220;--panel:#142236;--ink:#edf5fb;--muted:#b0bfd2;--line:#3
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.0</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.1</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -591,7 +592,7 @@ function ruleBase(r,setId,c,cm){const fr=frSmooth(C.data[setId]?.fh?.[c.id]);
  const pick={fr:()=>fr,a30:()=>c.tg?.a30>0?c.tg.a30:null,rev:()=>{const v=cmVal(c,true);return v},cm:()=>cm}[r.src]||(()=>fr);
  let b=pick(),warn=false,used=r.src;
  if(b==null&&r.src!=='fr'&&fr!=null){b=fr;used='fr';warn=true}
- if(b==null&&cm!=null){b=cm;used='cm';warn=true}
+ 
  return b==null?null:{b,used,warn}}
 function applyRule(setId,c,cm){const r=findRule(c);if(!r)return null;if(r.src==='rev'&&frSmooth(C.data[setId]?.fh?.[c.id])==null&&abSiblings(C.data[setId],c).length)return null;const B=ruleBase(r,setId,c,cm);if(!B)return{rule:r,v:null};
  const R=ruleCalc(r,B.b);return{rule:r,v:R.v,warn:B.warn,txt:`${esc(RULE_SRC[B.used])}${B.warn?' <span class="warn">(base demandée indisponible)</span>':''} : ${R.txt}`,lbl:(B.warn?'⚠ ':'')+'règle '+r.name}}
@@ -608,32 +609,41 @@ function cote(setId,c,rev){
   if(fr==null&&U.settings.useRef!==false&&/^(30th|30C-local)$/.test(setId)){const r=REF[normN(c.n)];if(r)for(const x of r){if(x[0]==='CM'&&cm!=null)continue;const val=x[2]==='USD'?x[1]*U.settings.usd:x[1];(bySrc['Réf:'+x[0]]=bySrc['Réf:'+x[0]]||[]).push(val)}}for(const s in bySrc){vals.push(median(bySrc[s]));srcs.push(s)}
   if(U.settings.tp&&c.tp){vals.push(c.tp*U.settings.usd);srcs.push('TCGp')}}
  const rule=RA?{name:RA.rule.name,txt:RA.txt}:null;
- if(!vals.length&&cm!=null){return{v:cm,src:'⚠ CM toutes langues',warn:true,rule}}
+ if(!vals.length){return{v:null,src:'Cote FR indisponible',warn:true,rule}}
  const v=median(vals);return{v,src:srcs.join('+')||'aucune',rule,warn:!!RA?.warn};
 }
 function var7(setId,c){const h=C.data[setId]?.ph?.[c.id];if(!h||h.length<2)return null;const last=h[h.length-1];const lim=new Date(Date.parse(last[0])-7*864e5).toISOString().slice(0,10);let ref=null;for(const p of h){if(p[0]<=lim)ref=p}if(!ref)ref=h[0];if(ref===last)return null;return(last[1]-ref[1])/ref[1]*100}
 function manualVal(it){return it.h?.length?it.h[it.h.length-1].v:null}
-/* V17.0 : une vignette par carte, exemplaires par état / langue / version, zoom et liste de souhaits */
+/* V17.1 : une vignette par carte, exemplaires par état / langue / version, zoom et liste de souhaits */
 const AB_COND=['NM','EX','GD','LP','PL','PO'];
+const AB_COND_NAME={NM:'NM',EX:'Excellent',GD:'Good',LP:'Light Played',PL:'Played',PO:'Poor'};
 const AB_LANG=['FR','EN','JP','DE','ES','IT','PT','KO','ZH'];
 const AB_VER={std:'Standard',rev:'Reverse',first:'1re édition',stamp:'Stamp',promo:'Promo',other:'Autre'};
 const AB_REF={'':'Version à préciser',first:'1re édition',unl:'Édition normale',holo:'Holo',rev:'Reverse',promo:'Promo',stamp:'Stamp',hide:'Doublon'};
 function abVarKey(base,cond,lang,ver){return base+'|'+[cond,lang,ver].join('.')}
 function abVarParts(k){const p=String(k).split('|');if(p.length<3)return null;const [cond,lang,ver]=p[2].split('.');return{sid:p[0],n:p[1],base:p[0]+'|'+p[1],cond,lang,ver}}
-function abVarLabel(v){return [v.lang,v.cond,AB_VER[v.ver]||v.ver].join(' · ')}
+function abVarLabel(v){return [v.lang,AB_COND_NAME[v.cond]||v.cond,AB_VER[v.ver]||v.ver].join(' · ')}
 function abVariants(base){return Object.keys(U.owned).filter(k=>k.startsWith(base+'|')&&(U.owned[k].q||0)>0)}
 // Variantes : cote saisie uniquement, sans expiration. Aucun prix par état ou langue n'est déduit.
-function abVarValue(k,c){const o=U.owned[k];if(!o||!c)return{v:null,src:'fiche introuvable',warn:true};if(o.ov!=null)return{v:o.ov,src:'saisie',man:true};return{v:null,src:'prix indisponible',warn:true}}
+function abVarValue(k,c){const o=U.owned[k];if(!o||!c)return{v:null,src:'fiche introuvable',warn:true};if(o.ov!=null)return{v:o.ov,src:'saisie',man:true};return{v:null,src:'prix à renseigner',warn:true}}
 function abBaseNum(n){const m=String(n).match(/^(.*\d)b+$/i);return m?m[1]:String(n)}
 function abSiblings(d,c){if(!d||!c)return[];const b=abBaseNum(c.n);return d.cards.filter(x=>String(x.n)!==String(c.n)&&abBaseNum(x.n)===b)}
 function abGroup(d,c){if(!d||!c)return[];const b=abBaseNum(c.n);return d.cards.filter(x=>abBaseNum(x.n)===b)}
-// Carte affichée : la fiche du catalogue FR (TCGdex) si elle existe, sinon la première référence.
 function abTileCard(d,c){const g=abGroup(d,c);return g.find(x=>!x.x)||g[0]||c}
 function abRefLabel(sid,n){return (U.settings.refLabels||{})[sid+'|'+n]||''}
 function abKeyTotal(k){const o=U.owned[k];return o?(o.q||0)+(o.r||0):0}
-function abGroupTotal(k){const [sid,n]=k.split('|');const d=C.data[sid];const c=d?.cards.find(x=>String(x.n)===n);
- const keys=d&&c?abGroup(d,c).map(x=>sid+'|'+x.n):[sid+'|'+n];
- return keys.reduce((a,key)=>a+abKeyTotal(key)+abVariants(key).reduce((s,v)=>s+(U.owned[v].q||0),0),0)}
+function abCardOf(k){const [sid,n]=String(k).split('|');const d=C.data[sid]||(sid==='30C-local'?fallbackSet():null);return{d,c:d?.cards.find(x=>String(x.n)===n)||null,sid,n}}
+function abGroupKeys(k){const {d,c,sid,n}=abCardOf(k);return d&&c?abGroup(d,c).map(x=>sid+'|'+x.n):[sid+'|'+n]}
+function abGroupTotal(k){return abGroupKeys(k).reduce((a,key)=>a+abKeyTotal(key)+abVariants(key).reduce((s,v)=>s+(U.owned[v].q||0),0),0)}
+// Exemplaires réellement possédés pour une carte (toutes références du même numéro).
+function abCopies(k){const {d,c,sid}=abCardOf(k);if(!d||!c)return[];const out=[];
+ for(const x of abGroup(d,c)){const key=sid+'|'+x.n,o=U.owned[key]||{},rl=abRefLabel(sid,x.n),ver=rl&&rl!=='hide'?AB_REF[rl]:'';
+  if(o.q>0)out.push({lang:'FR',cond:'NM',ver,qty:o.q,v:cote(sid,x,false).v,std:true});
+  if(o.r>0)out.push({lang:'FR',cond:'NM',ver:'Reverse',qty:o.r,v:cote(sid,x,true).v});
+  for(const vk of abVariants(key)){const p=abVarParts(vk);out.push({lang:p.lang,cond:p.cond,ver:p.ver==='std'?'':(AB_VER[p.ver]||p.ver),qty:U.owned[vk].q,v:abVarValue(vk,x).v})}}
+ return out}
+function abPrimaryCopy(k){const a=abCopies(k);if(!a.length)return null;const p=a.find(x=>x.std)||a[0];
+ return{...p,label:`${p.qty} × ${p.lang} · ${AB_COND_NAME[p.cond]||p.cond}${p.ver?' · '+p.ver:''}`,extra:a.reduce((s,x)=>s+x.qty,0)-p.qty}}
 function abGroupList(d,list,fo){const full=C.data[d.id]||d;const seen=new Set(),out=[];
  for(const x of list){const t=abTileCard(full,x.c),b=abBaseNum(t.n);if(seen.has(b))continue;seen.add(b);
   const k=d.id+'|'+t.n,tot=abGroupTotal(k);if(fo==='own'&&!tot)continue;if(fo==='miss'&&tot)continue;
@@ -643,7 +653,6 @@ function abGroupStats(d){const full=C.data[d.id]||d;const seen=new Set();let own
  for(const c of full.cards){const t=abTileCard(full,c),b=abBaseNum(t.n);if(seen.has(b))continue;seen.add(b);if(abGroupTotal(full.id+'|'+t.n))own++}
  return [own,seen.size]}
 function abGroupRarity(d,c){const g=abGroup(C.data[d.id]||d,c);return (g.find(x=>x.r&&!LOW.test(x.r))||c).r||c.r}
-function abCardOf(k){const [sid,n]=String(k).split('|');const d=C.data[sid]||(sid==='30C-local'?fallbackSet():null);return{d,c:d?.cards.find(x=>String(x.n)===n)||null,sid,n}}
 /* fiche : exemplaires */
 function abMainSection(k,d,c,o){
  const full=C.data[d.id]||d,sib=abSiblings(full,c),f=v=>v!=null?eur(v):'<span class="warn">Prix indisponible</span>';
@@ -652,13 +661,13 @@ function abMainSection(k,d,c,o){
  let t=`<h3>Mes exemplaires</h3><div class="tw"><table class="ab-ex"><tr><th>Exemplaire</th><th>Qté</th><th>Cote unitaire</th></tr>
  <tr><td>FR · NM · Standard</td><td><input name="q" type="number" min="0" value="${o.q||0}"></td><td>${f(cote(d.id,c,false).v)}</td></tr>
  <tr><td>FR · NM · Reverse</td><td><input name="r" type="number" min="0" value="${o.r||0}"></td><td>${f(cote(d.id,c,true).v)}</td></tr>`;
- t+=vars.map(x=>{const v=abVarParts(x),ov=U.owned[x];return `<tr><td>${esc(abVarLabel(v))}</td><td><input name="vq|${esc(x)}" type="number" min="0" value="${ov.q||0}"></td><td><input name="vv|${esc(x)}" inputmode="decimal" value="${ov.ov??''}" placeholder="Prix indisponible"></td></tr>`}).join('');
+ t+=vars.map(x=>{const v=abVarParts(x),ov=U.owned[x];return `<tr><td>${esc(abVarLabel(v))}</td><td><input name="vq|${esc(x)}" type="number" min="0" value="${ov.q||0}"></td><td><input name="vv|${esc(x)}" inputmode="decimal" value="${ov.ov??''}" placeholder="Prix à renseigner"></td></tr>`}).join('');
  t+=`</table></div>`;
  t+=`<details class="ab-addv"><summary>+ Ajouter un exemplaire (autre état, langue ou version)</summary>
- <div class="ab-addgrid"><label>État<select name="abNC">${opt(AB_COND)}</select></label><label>Langue<select name="abNL">${opt(AB_LANG)}</select></label><label>Version<select name="abNV">${opt(Object.keys(AB_VER),v=>AB_VER[v])}</select></label><label>Quantité<input name="abNQ" type="number" min="0" value="1"></label><label>Cote unitaire (€)<input name="abNP" inputmode="decimal" placeholder="si connue"></label></div>
- <p class="hint">Ajouté à l’enregistrement. Notre source ne fournit que le 1er prix FR NM et un prix NM toutes langues${c.tg?.all?` (${eur(c.tg.all)})`:''} : pour un autre état ou une autre langue, la cote reste à saisir et s’affiche « Prix indisponible » sinon. <a href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">Chercher sur Cardmarket</a></p></details>`;
+ <div class="ab-addgrid"><label>État<select name="abNC">${opt(AB_COND,v=>AB_COND_NAME[v])}</select></label><label>Langue<select name="abNL">${opt(AB_LANG)}</select></label><label>Version<select name="abNV">${opt(Object.keys(AB_VER),v=>AB_VER[v])}</select></label><label>Quantité<input name="abNQ" type="number" min="0" value="1"></label><label>Cote unitaire (€)<input name="abNP" inputmode="decimal" placeholder="si connue"></label></div>
+ <p class="hint">Ajouté à l’enregistrement. Pour un autre état ou une autre langue, la cote est à saisir : sinon « Prix à renseigner ». <a href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">Chercher sur Cardmarket</a></p></details>`;
  if(sib.length){const anyQ=sib.some(s=>abKeyTotal(d.id+'|'+s.n));
-  t+=`<details class="ab-addv"${anyQ?' open':''}><summary>Autres références du même numéro (${sib.map(s=>'n°'+esc(s.n)).join(', ')})</summary><p class="hint">Le catalogue contient plusieurs références pour cette carte. Si aucune n’a de prix FR, la cote de la référence qui en a un est utilisée.</p>`+
+  t+=`<details class="ab-addv"${anyQ?' open':''}><summary>Autres références du même numéro (${sib.map(s=>'n°'+esc(s.n)).join(', ')})</summary><p class="hint">Le catalogue contient plusieurs références pour cette carte. Si la fiche principale n’a pas de prix FR, la cote FR de l’autre référence est utilisée.</p>`+
   sib.map(s=>{const sk=d.id+'|'+s.n,so=U.owned[sk]||{},cur=abRefLabel(d.id,s.n);return `<div class="ab-addgrid"><label>n°${esc(s.n)} · ${esc(s.r||'rareté ?')} · ${f(cote(d.id,s,false).v)}<select name="rl|${esc(sk)}">${Object.entries(AB_REF).map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select></label><label>Qté normale<input name="rq|${esc(sk)}" type="number" min="0" value="${so.q||0}"></label><label>Qté reverse<input name="rr|${esc(sk)}" type="number" min="0" value="${so.r||0}"></label></div>`}).join('')+`</details>`}
  return t;
 }
@@ -669,16 +678,16 @@ function abSaveExtras(k,d,c,fd){
   if(tag==='vq'){const o=U.owned[key];if(!o)continue;const q=Math.max(0,parseInt(val)||0);if(q)o.q=q;else delete U.owned[key]}
   else if(tag==='vv'){const o=U.owned[key];if(o)abSetOv(o,num(val))}
   else if(tag==='rq'||tag==='rr'){const q=Math.max(0,parseInt(val)||0),f=tag==='rq'?'q':'r',o=U.owned[key];if(!o&&!q)continue;(U.owned[key]||(U.owned[key]={q:0,r:0}))[f]=q;cleanOwned(key)}
-  else if(tag==='rl'){const m=U.settings.refLabels||(U.settings.refLabels={}),ref=key.split('|');if(val)m[key]=val;else delete m[key]}
+  else if(tag==='rl'){const m=U.settings.refLabels||(U.settings.refLabels={});if(val)m[key]=val;else delete m[key]}
  }
  const nq=Math.max(0,parseInt(fd.get('abNQ'))||0);
- if(nq&&fd.get('abNC')){const cond=fd.get('abNC'),lang=fd.get('abNL'),ver=fd.get('abNV');
-  if(cond==='NM'&&lang==='FR'&&(ver==='std'||ver==='rev'))return;// déjà couvert par les lignes principales
+ if(nq&&fd.get('abNC')&&document.querySelector('#dlgForm details.ab-addv')?.open){const cond=fd.get('abNC'),lang=fd.get('abNL'),ver=fd.get('abNV');
+  if(cond==='NM'&&lang==='FR'&&(ver==='std'||ver==='rev'))return;
   const vk=abVarKey(k,cond,lang,ver),o=U.owned[vk]||(U.owned[vk]={q:0,r:0});o.q=(o.q||0)+nq;abSetOv(o,num(fd.get('abNP'))??o.ov)}
 }
-/* zoom */
+/* zoom (depuis la fiche) */
 let abZoomKeys=[],abZoomAt=0;
-function abImg(k){const {c}=abCardOf(k);if(!c)return null;if(c.img)return imgU(c,'high');const g=abGroup(abCardOf(k).d,c).find(x=>x.img);return g?imgU(g,'high'):null}
+function abImg(k){const {c,d}=abCardOf(k);if(!c)return null;if(c.img)return imgU(c,'high');const g=abGroup(d,c).find(x=>x.img);return g?imgU(g,'high'):null}
 function abZoom(k,keys){const dl=$('abZoomDlg');abZoomKeys=(keys&&keys.includes(k))?keys:(lastKeys.includes(k)?lastKeys:[k]);abZoomAt=abZoomKeys.indexOf(k);abZoomShow();if(!dl.open)dl.showModal()}
 function abZoomShow(){const k=abZoomKeys[abZoomAt],{c,d}=abCardOf(k),src=abImg(k),box=$('abZoomImg');
  box.classList.remove('big');box.innerHTML=src?`<img src="${esc(src)}" alt="${esc(c?.name||'')}">`:`<div class="noimg">${esc(c?.name||k)}</div>`;
@@ -751,7 +760,7 @@ function renderCards(){
  g.innerHTML=list.slice(0,400).map(({c,k,cv})=>{const o=U.owned[k]||{};const v7=var7(d.id,c);const rgb=rgbCode(c);const custom=rgbImages[c.tg?.raw||c.n]||rgbImages[(rgb||'')+'/RGB'];const defaultImg=c.img?imgU(c,'low'):null;
    const src=rgb?(custom||rgbImage(c)):(defaultImg||custom);
    const img=src?`<img loading="lazy" src="${esc(src)}" alt="${esc(c.name)}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.hidden=false"><div class="noimg" hidden>${esc(c.name)}<br>${esc(c.n)}</div>`:`<div class="noimg">${esc(c.name)}<br>${esc(c.n)}</div>`;
-  const isS=SEL.has(k);const tot=abGroupTotal(k),gr=abGroupRarity(d,c);return `<div class="tile ${tot?'own':''} ${isS?'sel':''}" data-k="${esc(k)}">${selMode?`<label class="ck"><input type="checkbox" data-selck ${isS?'checked':''} aria-label="Sélectionner ${esc(c.name)} ${esc(c.n)}"></label>`:''}${tot||selMode?'':abHeart(k)}<button class="s" data-zoom="1" style="padding:0;border:0;background:none" aria-label="Agrandir ${esc(c.name)}">${img}</button><button type="button" class="nm" data-open="${esc(c.n)}" title="Ouvrir la fiche">${esc(c.name)}</button><div><span class="badge">${esc(abBaseNum(c.n))}</span> ${gr?`<span class="tag">${esc(gr)}</span>`:''}${c.x?' <span class="badge" title="Carte absente du catalogue TCGdex, ajoutée depuis TCGGO (nom anglais)">TCGGO</span>':''}${/RGB/i.test(String(c.tg?.raw||c.n))&&!c.img?` <label class="badge rgb-upload" title="Ajouter le visuel de cette carte RGB">🖼️ Image<input type="file" accept="image/*" data-rgb="${esc(c.tg?.raw||c.n)}" hidden></label>`:''}</div><div class="px">${eur(cv.v)} <small class="${v7>0?'pos':v7<0?'neg':'hint'}" style="font-size:11px">${v7!=null?pct(v7):''}</small></div><div class="hint" style="font-size:11px">${cv.man?`<button class="s" data-unov="1" title="Retirer la cote manuelle" style="padding:0 6px;font-size:11px">manuelle ✕</button>`:`<span class="${cv.warn?'warn':''}">${esc(cv.src)}</span>`}${o.r?` · rev. ${eur(cote(d.id,c,true).v)}`:''}</div><div class="qty"><button class="s" data-d="-1" aria-label="Retirer">−</button><span>${o.q||0}</span><button class="s" data-d="1" aria-label="Ajouter">+</button>${tot>(o.q||0)?`<span class="badge" title="Reverse, autres états, langues ou versions : voir la fiche">+${tot-(o.q||0)}</span>`:''}</div></div>`}).join('')+(list.length>400?'<p class="hint">Affichage limité à 400 cartes : affine la recherche.</p>':'');
+  const isS=SEL.has(k);const tot=abGroupTotal(k),gr=abGroupRarity(d,c),pc=abPrimaryCopy(k);return `<div class="tile ${tot?'own':''} ${isS?'sel':''}" data-k="${esc(k)}">${selMode?`<label class="ck"><input type="checkbox" data-selck ${isS?'checked':''} aria-label="Sélectionner ${esc(c.name)} ${esc(c.n)}"></label>`:''}${tot||selMode?'':abHeart(k)}<button class="s" data-open="${esc(c.n)}" style="padding:0;border:0;background:none" aria-label="Fiche ${esc(c.name)}">${img}</button><button type="button" class="nm" data-open="${esc(c.n)}" title="Ouvrir la fiche">${esc(c.name)}</button><div><span class="badge">${esc(abBaseNum(c.n))}</span> ${gr?`<span class="tag">${esc(gr)}</span>`:''}${c.x?' <span class="badge" title="Carte absente du catalogue TCGdex, ajoutée depuis TCGGO (nom anglais)">TCGGO</span>':''}${/RGB/i.test(String(c.tg?.raw||c.n))&&!c.img?` <label class="badge rgb-upload" title="Ajouter le visuel de cette carte RGB">🖼️ Image<input type="file" accept="image/*" data-rgb="${esc(c.tg?.raw||c.n)}" hidden></label>`:''}</div>${pc?`<div class="ab-own">${esc(pc.label)}</div>`:''}<div class="px">${pc?(pc.v!=null?eur(pc.v):'<span class="warn" style="font-size:13px">Prix à renseigner</span>'):eur(cv.v)} <small class="${v7>0?'pos':v7<0?'neg':'hint'}" style="font-size:11px">${v7!=null?pct(v7):''}</small></div><div class="hint" style="font-size:11px">${pc&&!pc.std?'cote saisie':cv.man?`<button class="s" data-unov="1" title="Retirer la cote manuelle" style="padding:0 6px;font-size:11px">manuelle ✕</button>`:`<span class="${cv.warn?'warn':''}">${esc(cv.src)}</span>`}</div><div class="qty"><button class="s" data-d="-1" aria-label="Retirer">−</button><span>${o.q||0}</span><button class="s" data-d="1" aria-label="Ajouter">+</button>${pc&&pc.extra>0?`<span class="badge" title="Autres exemplaires : voir la fiche">+${pc.extra}</span>`:''}</div></div>`}).join('')+(list.length>400?'<p class="hint">Affichage limité à 400 cartes : affine la recherche.</p>':'');
 }
 $('cardGrid').addEventListener('change',e=>{
  const input=e.target.closest('input[data-rgb]');if(!input?.files?.[0])return;
@@ -763,17 +772,17 @@ $('cardGrid').addEventListener('change',e=>{
 });
 $('cardGrid').addEventListener('click',e=>{
  if(selMode){const tile=e.target.closest('.tile');if(tile){const b=e.target.closest('button');const ck=e.target.closest('input[data-selck]');
-  if(ck||!b||b.dataset.open!=null||b.dataset.zoom!=null){const k=tile.dataset.k;const on=ck?ck.checked:!SEL.has(k);if(on)SEL.add(k);else SEL.delete(k);tile.classList.toggle('sel',on);const box=tile.querySelector('input[data-selck]');if(box)box.checked=on;selInfo();return}}}
+  if(ck||!b||b.dataset.open!=null){const k=tile.dataset.k;const on=ck?ck.checked:!SEL.has(k);if(on)SEL.add(k);else SEL.delete(k);tile.classList.toggle('sel',on);const box=tile.querySelector('input[data-selck]');if(box)box.checked=on;selInfo();return}}}
  const t=e.target.closest('button');if(!t)return;const tile=t.closest('.tile');const k=tile.dataset.k;
  if(t.dataset.unov){const o=U.owned[k];if(o){delete o.ov;delete o.ovD;cleanOwned(k);saveU();renderCards();toast('Cote manuelle retirée : retour à la cote automatique')}}
  else if(t.dataset.d){const o=U.owned[k]||(U.owned[k]={q:0,r:0});if(Number(t.dataset.d)<0&&!(o.q>0)&&abGroupTotal(k)>0)toast('Ces exemplaires se modifient dans la fiche de la carte');o.q=Math.max(0,(o.q||0)+Number(t.dataset.d));cleanOwned(k);saveU();renderCards()}
- else if(t.dataset.zoom!=null)abZoom(k);else if(t.dataset.wish!=null){abToggleWish(k);renderCards()}else if(t.dataset.open!=null)openCard(k)});
+ else if(t.dataset.wish!=null){abToggleWish(k);renderCards()}else if(t.dataset.open!=null)openCard(k)});
 function cleanOwned(k){const o=U.owned[k];if(o&&!o.q&&!o.r&&o.buy==null&&o.ov==null&&!o.ovHistory?.length)delete U.owned[k]}
 function openCard(k){
  const[sid,n]=k.split('|');const d=currentSet();const c=d.cards.find(x=>String(x.n)===n);const o=U.owned[k]||{};const cm=c.cm;
  const f=v=>v!=null?eur(v):'–';
  const obs=U.obs.filter(x=>x.k===k).slice(-8).reverse();
- dlgOpen(`${c.img?`<img src="${esc(imgU(c,'high'))}" alt="Agrandir" class="ab-zoomable" data-zoomkey="${esc(k)}">`:''}<h2>${esc(c.name)} <span class="badge">${esc(n)}</span></h2><div class="hint">${esc(d.name)}<br>${esc(c.r)}</div><button type="button" class="s" data-ab-evolution="c" data-ab-id="${esc(k)}">Voir l’évolution</button>
+ dlgOpen(`${abImg(k)?`<img src="${esc(abImg(k))}" alt="Agrandir la carte" title="Agrandir" class="ab-zoomable" data-zoomkey="${esc(k)}">`:''}<h2>${esc(c.name)} <span class="badge">${esc(n)}</span></h2><div class="hint">${esc(d.name)}<br>${esc(c.r)}</div><button type="button" class="s" data-ab-evolution="c" data-ab-id="${esc(k)}">Voir l’évolution</button>
  <div style="clear:both"></div>${abMainSection(k,d,c,o)}
  <details class="ab-adv"><summary>Options avancées : prix d’achat, cote manuelle, sources et calcul</summary>
  <table style="margin-top:8px"><tr><th>Cardmarket</th><th>Normale</th><th>Reverse</th></tr>
@@ -1426,13 +1435,13 @@ $('abCacheImport').onchange=async e=>{
  finally{abImportBusy=false;input.disabled=false}
 };
 
-/* V17.0 : zoom et liste de souhaits */
+/* V17.1 : zoom depuis la fiche et liste de souhaits */
 $('abZoomPrev').onclick=()=>abZoomMove(-1);$('abZoomNext').onclick=()=>abZoomMove(1);
-$('abZoomOpen').onclick=()=>{const k=abZoomKeys[abZoomAt];$('abZoomDlg').close();if(abCardOf(k).c&&U.active===k.split('|')[0])openCard(k);else{U.active=k.split('|')[0];document.querySelector('#nav button[data-tab=cards]').click();openCard(k)}};
+$('abZoomOpen').onclick=()=>{const k=abZoomKeys[abZoomAt];$('abZoomDlg').close();if($('dlg').open)$('dlg').close();const sid=k.split('|')[0];if(U.active!==sid){U.active=sid;saveU(false);document.querySelector('#nav button[data-tab=cards]').click()}openCard(k)};
 $('abZoomImg').addEventListener('click',e=>{if(e.target.tagName==='IMG')$('abZoomImg').classList.toggle('big')});
 $('abZoomDlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')abZoomMove(-1);if(e.key==='ArrowRight')abZoomMove(1)});
 {let x0=null;$('abZoomImg').addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null},{passive:true});$('abZoomImg').addEventListener('touchend',e=>{if(x0==null||$('abZoomImg').classList.contains('big'))return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)abZoomMove(dx<0?1:-1);x0=null},{passive:true})}
-$('dlgForm').addEventListener('click',e=>{const im=e.target.closest('img.ab-zoomable');if(im)abZoom(im.dataset.zoomkey)});
+$('dlgForm').addEventListener('click',e=>{const im=e.target.closest('img.ab-zoomable');if(im)abZoom(im.dataset.zoomkey,[im.dataset.zoomkey])});
 $('wishGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.tile').dataset.k;if(b.dataset.wish!=null){abToggleWish(k);renderWish()}else if(b.dataset.wzoom!=null)abZoom(k,[...$('wishGrid').querySelectorAll('.tile')].map(t=>t.dataset.k))});
 $('wQ').addEventListener('input',renderWish);$('wSet').addEventListener('change',renderWish);
 /* démarrage */
@@ -1444,9 +1453,9 @@ $('wQ').addEventListener('input',renderWish);$('wSet').addEventListener('change'
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="./analysis.js?v=15.1" defer></script>
-<script src="./dashboard.js?v=17.0" defer></script>
+<script src="./dashboard.js?v=17.1" defer></script>
 <script src="./quota.js?v=15.2" defer></script>
-<script src="./drive.js?v=17.0" defer></script>
+<script src="./drive.js?v=17.1" defer></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.warn));
@@ -1456,7 +1465,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="./lock.js?v=14.4" defer></script>
 <script src="./biometric.js?v=14.4" defer></script>
 <script src="./quick-ui.js?v=14.4" defer></script>
-<script src="./absolutcg-v16.js?v=17.0" defer></script>
-<script src="./AbsoluTCG_TableauDeBord_V16.1.js?v=3" defer></script>
+<script src="./absolutcg-v16.js?v=17.1" defer></script>
+<script src="./AbsoluTCG_TableauDeBord_V16.1.js?v=4" defer></script>
 </body>
 </html>

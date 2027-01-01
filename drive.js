@@ -1,4 +1,4 @@
-/* AbsoluTCG V17.0 - unified collection, wishlist and price-history sync */
+/* AbsoluTCG V17.1 - unified collection, wishlist and price-history sync */
 const GOOGLE_CLIENT_ID='1088261213668-d6gjpioqff0ck1lilqhe3jugmtntvg74.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DRIVE_NAME='absolutcg-collection-v12.json'; // preserve V12 remote file
