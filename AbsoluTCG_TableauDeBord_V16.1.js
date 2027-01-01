@@ -1,12 +1,12 @@
-/* AbsoluTCG V16.1 dashboard add-on. Reads local data only. */
+/* AbsoluTCG V16.2 dashboard add-on. Reads local data only. */
 (() => {
 'use strict';
 const dash=document.getElementById('tab-dash'), previous=window.renderDashboardV16;
 if(!dash || !document.getElementById('abHome') || typeof previous!=='function' || document.getElementById('abPhoto'))return;
 const root=document.createElement('div');root.id='abPhoto';
 root.innerHTML=`<section class="panel ab-pie" aria-labelledby="ab-pie-title"><h3 id="ab-pie-title">Répartition de la collection</h3><div class="ab-pie-grid"><div class="ab-ring"><div class="ab-wheel" aria-hidden="true"></div><div class="ab-total"><small>Valeur totale</small><strong></strong></div></div><ul class="ab-key"></ul></div></section>
-<section class="panel ab-trend" aria-labelledby="ab-trend-title"><h3 id="ab-trend-title">Évolution des cotes</h3><div class="ab-trend-controls">
-<label>Type<select name="kind"><option value="set">Série entière</option><option value="card">Carte</option><option value="graded">Gradée</option><option value="sealed">Scellé</option></select></label>
+<section class="panel ab-trend" aria-labelledby="ab-trend-title"><h3 id="ab-trend-title">Évolution de la valeur</h3><div class="ab-trend-controls">
+<label>Type<select name="kind"><option value="collection">Collection entière</option><option value="set">Série entière</option><option value="card">Carte</option><option value="graded">Gradée</option><option value="sealed">Scellé</option></select></label>
 <label data-series>Série<select name="series"></select></label>
 <label data-search>Rechercher<input name="search" type="search" placeholder="Nom ou numéro" autocomplete="off"></label>
 <label data-item>Référence<select name="item"></select></label>
@@ -36,7 +36,7 @@ function options(el, list){const key=JSON.stringify(list);if(el.dataset.abOption
 const dateLabel=t=>dt.format(t);
 function seriesList(){return Object.entries(C.data||{}).filter(([,d])=>Array.isArray(d?.cards)&&d.cards.length).sort(([a,x],[b,y])=>(x.name||a).localeCompare(y.name||b,'fr',{numeric:true}));}
 function points(items){const map=new Map();for(const x of items||[]){const raw=Array.isArray(x)?x[0]:x?.at||x?.d, v=Array.isArray(x)?x[1]:x?.v;const t=Date.parse(raw);if(Number.isFinite(t)&&typeof v==='number'&&Number.isFinite(v)&&v>=0)map.set(x?.id?`${t}:${x.id}`:t,{t,v,timed:typeof raw==='string'&&raw.length>10});}return [...map.values()].sort((a,b)=>a.t-b.t);}
-const sourceNames={fr:'Relevés FR (TCGGo)',cm:'Cardmarket, toutes langues',manual:'Saisies manuelles',personal:'Relevés personnels',all:'Relevés toutes langues',sfr:'Relevés FR'};
+const sourceNames={fr:'Relevés FR (TCGGo)',cm:'Cardmarket, toutes langues',manual:'Saisies manuelles',personal:'Relevés personnels',all:'Relevés toutes langues',sfr:'Relevés FR',h_total:'Valeur totale',h_cards:'Cartes',h_graded:'Gradées',h_sealed:'Scellés'};
 function windowed(a, cutoff){return a.filter(p=>p.t>=cutoff);}
 function cohort(d,key,cutoff){
  const byDay=new Map();const cs=[...new Set((d.cards||[]).map(c=>String(c.id)))];
@@ -55,23 +55,24 @@ function draw(p){
  pane.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Graphique des cotes relevées" fill="currentColor" font-size="16">${axes}<path d="${line}" fill="none" stroke="#629ed7" stroke-width="3" vector-effect="non-scaling-stroke"/>${p.length<=120?p.map(a=>`<circle cx="${x(a.t)}" cy="${y(a.v)}" r="3.2" fill="#629ed7"><title>${escape(dateLabel(a.t)+' : '+money(a.v))}</title></circle>`).join(''):''}<text x="${left}" y="${h-6}">${escape(dateLabel(t0))}</text>${t1!==t0?`<text x="${w-right}" y="${h-6}" text-anchor="end">${escape(dateLabel(t1))}</text>`:''}</svg>`;
 }
 function refresh(){
- const k=ctrl.kind.value,isSet=k==='set',isCard=k==='card',catalogue=isSet||isCard;
- get('[data-series]').hidden=!catalogue;get('[data-search]').hidden=isSet;get('[data-item]').hidden=isSet;
+ const k=ctrl.kind.value,isAll=k==='collection',isSet=k==='set',isCard=k==='card',catalogue=isSet||isCard;
+ get('[data-series]').hidden=!catalogue;get('[data-search]').hidden=isSet||isAll;get('[data-item]').hidden=isSet||isAll;
  options(ctrl.series, catalogue?seriesList().filter(([,d])=>d).map(([id,d])=>[id,`${d.name||id} (${id})`]):[]);
  const sid=ctrl.series.value,d=sid?C.data[sid]:null,name=norm(ctrl.search.value).trim(), matches=s=>norm(s).includes(name);
  let list=[],sources={},details='';
  if(isCard){list=(d?.cards||[]).filter(c=>matches(`${c.n} ${c.name}`)).map(c=>[String(c.id),`${c.n} · ${c.name}`,c]);}
- if(!catalogue){list=(k==='graded'?U.graded:U.sealed).filter(x=>matches(`${x.name} ${x.n||''} ${x.co||''} ${x.note||''} ${x.ep||x.set||''}`)).map(x=>[String(x.id),k==='graded'?[x.name,x.n,x.co,x.note].filter(Boolean).join(' · '):[x.name,x.ep].filter(Boolean).join(' · '),x]);}
+ if(!catalogue&&!isAll){list=(k==='graded'?U.graded:U.sealed).filter(x=>matches(`${x.name} ${x.n||''} ${x.co||''} ${x.note||''} ${x.ep||x.set||''}`)).map(x=>[String(x.id),k==='graded'?[x.name,x.n,x.co,x.note].filter(Boolean).join(' · '):[x.name,x.ep].filter(Boolean).join(' · '),x]);}
  options(ctrl.item,list.map(([id,label])=>[id,label]));const item=list.find(([id])=>id===ctrl.item.value)?.[2];
  const n=Number(ctrl.period.value),cutoff=n?Math.floor((Date.now()-(n-1)*DAY)/DAY)*DAY:-Infinity;
+ if(isAll){const hist=U.history||[];for(const [src,f] of [['h_total','total'],['h_cards','cards'],['h_graded','g'],['h_sealed','s']]){const a=hist.filter(x=>Number.isFinite(x?.[f])).map(x=>({d:x.d,v:x[f]}));if(a.length)sources[src]=()=>({p:windowed(points(a),cutoff)});}}
  if(isSet&&d){for(const [src,key] of [['fr','fh'],['cm','ph']])if(Object.keys(d[key]||{}).length)sources[src]=()=>cohort(d,key,cutoff);}
  if(isCard&&item){const key=`${sid}|${item.n}`,o=U.owned?.[key],mh=[...(o?.ovHistory||[])];if(o?.ovD&&o.ov!=null&&!mh.some(p=>(p.at||p.d)===o.ovD&&p.v===o.ov))mh.push({d:o.ovD,v:o.ov});for(const [src,raw] of [['fr',d.fh?.[item.id]],['cm',d.ph?.[item.id]],['manual',mh],['personal',(U.obs||[]).filter(o=>o.k===key).map(o=>({d:o.d,v:o.p}))]])if(raw?.length)sources[src]=()=>({p:windowed(points(raw),cutoff)});}
  if(!catalogue&&item){const h=[...(item.archivedH||[]),...(item.h||[])];if(h.length)sources.manual=()=>({p:windowed(points(h),cutoff)});if(k==='sealed')for(const [src,flag] of [['sfr',true],['all',false]]){const a=(item.ah||[]).filter(p=>Boolean(p[2])===flag);if(a.length)sources[src]=()=>({p:windowed(points(a),cutoff)});}}
  options(ctrl.source,Object.keys(sources).map(x=>[x,sourceNames[x]]));
  const data=sources[ctrl.source.value]?.()||{p:[]},p=data.p,first=p[0],last=p.at(-1);
- details=data.coverage||(isSet?'Seules les séries déjà chargées sont proposées. Aucun relevé n’est créé par ce graphique.':'Cotes unitaires déjà enregistrées sur cet appareil.');
+ details=data.coverage||(isAll?'Valeur de la collection enregistrée chaque jour où une cote est actualisée ou modifiée. Les jours sans enregistrement ne sont pas reconstitués.':isSet?'Seules les séries déjà chargées sont proposées. Aucun relevé n’est créé par ce graphique.':'Cotes unitaires déjà enregistrées sur cet appareil.');
  note.textContent=details;pane.replaceChildren();readings.hidden=true;get('.ab-readings ul').replaceChildren();
- if(!p.length){result.textContent=isSet&&data.coverage?'Pas de comparaison possible pour cette source et cette période.':'Aucun relevé disponible pour cette sélection et cette période.';return;}
+ if(!p.length){result.textContent=isAll?'Aucune valeur de collection enregistrée sur cette période.':isSet&&data.coverage?'Pas de comparaison possible pour cette source et cette période.':'Aucun relevé disponible pour cette sélection et cette période.';return;}
  if(p.length<2)result.textContent=`${money(last.v)} · Un seul relevé (${dateLabel(last.t)}), variation indisponible.`;
  else if(HIDE())result.textContent=`${p.length} relevés · Montants et variation masqués`;
  else{const delta=last.v-first.v,sign=delta>0?'+':delta<0?'−':'';const pc=first.v>0?` (${sign}${number.format(Math.abs(delta)/first.v*100)} %)` : '';result.textContent=`${money(last.v)} · ${sign}${eur(Math.abs(delta))}${pc} du ${dateLabel(first.t)} au ${dateLabel(last.t)}`;}

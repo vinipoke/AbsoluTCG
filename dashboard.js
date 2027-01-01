@@ -1,4 +1,4 @@
-/* AbsoluTCG V15.7 dashboard and interface. No pricing or Drive changes. */
+/* AbsoluTCG V16.2 dashboard and interface. No pricing or Drive changes. */
 (()=>{'use strict';
 const COLORS={cards:'#79b8df',sealed:'#bba4e7',graded:'#e6c77b'};
 const LABELS={cards:'Cartes',sealed:'Scellés',graded:'Gradées'};
@@ -12,6 +12,7 @@ function rows(){
  const out={c:[],g:[],s:[]};let missing=0;
  for(const [id,o] of Object.entries(U.owned||{})){
   const [sid,n]=id.split('|'),d=C.data[sid]||(sid==='30C-local'?fallbackSet():null),c=d?.cards.find(x=>String(x.n)===n);
+  const vp=abVarParts(id);if(vp){if(o.q>0){const v=c?abVarValue(id,c).v:null;if(!Number.isFinite(v))missing+=o.q;else out.c.push({id:vp.base,name:c.name+' ('+abVarLabel(vp)+')',v,qty:o.q,group:d.name||sid})}continue}
   for(const k of ['q','r'])if(o[k]>0){const v=c?cote(sid,c,k==='r').v:null;if(!Number.isFinite(v)){missing+=o[k];continue}out.c.push({id,name:c.name+(k==='r'?' (reverse)':''),v,qty:o[k],group:d.name||sid});}
  }
  for(const [k,items] of [['g',U.graded],['s',U.sealed]])for(const x of items){const v=k==='g'?manualVal(x):sVal(x),qty=k==='g'?1:x.qty||1;if(!Number.isFinite(v)){missing+=qty;continue}out[k].push({id:x.id,name:x.name,v,qty,group:k==='g'?x.co||'Non renseignée':x.type||'Autre'});}

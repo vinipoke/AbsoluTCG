@@ -1,4 +1,4 @@
-/* AbsoluTCG V15.6.5 - conservative collection sync and price-cache reconciliation */
+/* AbsoluTCG V16.2 - unified collection and price-history sync */
 const GOOGLE_CLIENT_ID='1088261213668-d6gjpioqff0ck1lilqhe3jugmtntvg74.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DRIVE_NAME='absolutcg-collection-v12.json'; // preserve V12 remote file
@@ -43,12 +43,12 @@ function driveDownload(obj,name){const a=document.createElement('a');const u=URL
 const SYNC_NAME='absolutcg-unified-v16.json', LEGACY_PRICE='absolutcg-price-cache-v1.json';
 const SYNC_BASE='absolutcg_sync_base_v16', SYNC_AUTO='absolutcg_auto_v16';
 const LEGACY_LOCAL_SETTINGS=['tgKey','tgUse','tgRemaining','tgEp','tgProdPath','gView','autoSync','apiQuotaLimit','quotaLimit'];
-const sharedSettings=['field','tp','usd','frDays','ovDays','skipLow','useRef','rules','rulesOn','srules','sRulesOn','setAlias'];
+const sharedSettings=['field','tp','usd','frDays','ovDays','skipLow','useRef','rules','rulesOn','srules','sRulesOn','setAlias','refLabels'];
 const stable=x=>Array.isArray(x)?x.map(stable):abObj(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,stable(x[k])])):x;
 const eq=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
 const own=(o,k)=>Object.hasOwn(o||{},k)?o[k]:undefined;
 function prefs(raw={}){
- const defaults={field:'avg30',tp:false,usd:.86,frDays:7,ovDays:30,skipLow:true,useRef:true,rules:DEFAULT_RULES(),rulesOn:true,srules:SDEFAULT_RULES(),sRulesOn:true,setAlias:{}};
+ const defaults={field:'avg30',tp:false,usd:.86,frDays:7,ovDays:30,skipLow:true,useRef:true,rules:DEFAULT_RULES(),rulesOn:true,srules:SDEFAULT_RULES(),sRulesOn:true,setAlias:{},refLabels:{}};
  return Object.fromEntries(sharedSettings.map(k=>[k,raw[k]??defaults[k]]));
 }
 function shared(x){
@@ -59,7 +59,7 @@ function shared(x){
 }
 const trackKeys=(...maps)=>[...new Set(maps.flatMap(m=>Object.keys(m||{})))].sort();
 const uniq=(a,b)=>[...new Map([...a,...b].map(v=>[JSON.stringify(stable(v)),v])).values()];
-const labelOf=(k)=>{const [sid,n]=k.split('|');const d=C.data[sid];return (d?.cards?.find(x=>String(x.n)===n)?.name||n||k)+' · '+(d?.name||sid)};
+const labelOf=(k)=>{const [sid,n]=k.split('|');const d=C.data[sid];const vp=k.split('|')[2];return (d?.cards?.find(x=>String(x.n)===n)?.name||n||k)+(vp?' ('+vp.replace(/\./g,' · ')+')':'')+' · '+(d?.name||sid)};
 function mergeShared(l,r,b,decisions={}){
  const conflicts=[];
  function pick(lv,rv,bv,path,label,allowUnion=false){
@@ -124,7 +124,7 @@ const auto=()=>localStorage.getItem(SYNC_AUTO)==='1';
 function describe(v){if(v===undefined)return 'Absent / supprimé';if(v===null)return 'Non renseigné';if(typeof v!=='object')return String(v);if(v.ov!=null)return eur(v.ov);if(v.q!=null||v.r!=null)return (v.q||0)+' normale(s), '+(v.r||0)+' reverse';if(v.name)return v.name+(v.qty!=null?' · '+v.qty+' ex.':'');return JSON.stringify(v).slice(0,180);}
 function chooseConflicts(rows,migration){
  const d=$('abSyncReview'),box=$('abSyncFields');box.replaceChildren();
- $('abSyncIntro').textContent=migration?'Première synchronisation V16.1. Les données présentes d’un seul côté sont conservées si aucun historique commun ne permet de prouver une suppression. Vérifie les choix ci-dessous.':'Les modifications sans conflit sont fusionnées. Choisis la valeur à conserver pour chaque différence ci-dessous.';
+ $('abSyncIntro').textContent=migration?'Première synchronisation V16. Les données présentes d’un seul côté sont conservées si aucun historique commun ne permet de prouver une suppression. Vérifie les choix ci-dessous.':'Les modifications sans conflit sont fusionnées. Choisis la valeur à conserver pour chaque différence ci-dessous.';
  for(const x of rows){const l=document.createElement('label');l.className='ab-conflict';l.textContent=x.label;const s=document.createElement('select');s.required=true;s.append(new Option('Choisir…',''),new Option('Cet appareil : '+describe(x.lv),'l'),new Option('Drive : '+describe(x.rv),'r'));l.append(s);box.append(l);}
  return new Promise(resolve=>{d.returnValue='';d.addEventListener('close',()=>resolve(d.returnValue==='ok'?Object.fromEntries(rows.map((x,i)=>[x.path,box.querySelectorAll('select')[i].value])):null),{once:true});d.showModal();});
 }
