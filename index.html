@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V17.2 – Ma collection</title>
+<title>AbsoluTCG V17.2.1 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -248,7 +248,7 @@ html.ab-v16{--bg:#0a1220;--panel:#142236;--ink:#edf5fb;--muted:#b0bfd2;--line:#3
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.2</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.2.1</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -601,9 +601,16 @@ function ovActive(o){if(o?.ov==null)return false;const d=U.settings.ovDays??30;i
 function cote(setId,c,rev){
  const key=setId+'|'+c.n;const own=U.owned[key];
  if(!rev&&ovActive(own))return{v:own.ov,src:'manuelle',man:true};
- if(!rev&&!c.x){const sb=abSiblings(C.data[setId],c).filter(x=>x.x&&frSmooth(C.data[setId]?.fh?.[x.id])!=null);if(sb.length){const opts=sb.map(x=>[x,cote(setId,x,false)]);const mine=frSmooth(C.data[setId]?.fh?.[c.id]);if(mine!=null)opts.push([null,null]);const best=opts.filter(([x,r])=>x&&r.v!=null).sort((a,b)=>a[1].v-b[1].v)[0];if(best&&(mine==null||best[1].v<cote_self_fr(setId,c)))return{...best[1],src:best[1].src+' · réf. n°'+best[0].n,shared:true}}}
+ if(!rev&&!c.x&&frSmooth(C.data[setId]?.fh?.[c.id])==null){
+    // Fallback only when the primary has no FR NM history. Never choose a cheaper sibling.
+    // Exclude explicit oversized references; ambiguous siblings are not automatically trusted.
+    const siblings=abSiblings(C.data[setId],c).filter(x=>x.x&&frSmooth(C.data[setId]?.fh?.[x.id])!=null);
+    const standard=siblings.filter(x=>!/oversized|jumbo|grand format/i.test([x.name,x.r,x.tg?.nm,x.tg?.raw].join(' ')));
+    if(standard.length===1&&siblings.length===1){const x=standard[0];const r=cote(setId,x,false);
+      if(r.v!=null)return{...r,src:r.src+' · réf. n°'+x.n,shared:true};}
+  }
  const vals=[];const srcs=[];const cm=cmVal(c,rev);
- const RA=rev?null:applyRule(setId,c,cm);
+ const RA=rev?null:((/^(svp|mep)$/i.test(setId)&&frSmooth(C.data[setId]?.fh?.[c.id])!=null)?null:applyRule(setId,c,cm));
  const fr=rev?null:(RA?RA.v:frSmooth(C.data[setId]?.fh?.[c.id]));
  if(fr!=null){vals.push(fr);if(RA)srcs.push(RA.lbl);else{const nd=frWindow(C.data[setId]?.fh?.[c.id]).length;srcs.push(nd>1?'FR NM méd. '+nd+' j':'FR NM 1er prix')}}
  if(!rev){const lim=new Date(Date.now()-60*864e5).toISOString().slice(0,10);const bySrc={};for(const o of U.obs)if(o.k===key&&o.d>=lim){(bySrc[o.s]=bySrc[o.s]||[]).push(o.p)}
