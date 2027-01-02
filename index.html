@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1324">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbsoluTCG V17.2.1 – Ma collection</title>
+<title>AbsoluTCG V17.3 – Ma collection</title>
 <link rel="manifest" href="./manifest.webmanifest?v=14.4">
 <link rel="icon" href="./absol-favicon-v3.ico" type="image/x-icon">
 <link rel="icon" href="./absol-any-192-v3.png" sizes="192x192" type="image/png">
@@ -248,7 +248,7 @@ html.ab-v16{--bg:#0a1220;--panel:#142236;--ink:#edf5fb;--muted:#b0bfd2;--line:#3
  <p style="font-size:12px">Verrouillage local uniquement : les données ne sont pas chiffrées. En cas d'oubli, une réinitialisation technique du verrouillage sera nécessaire.</p></div></div>
 <div id="googlePrompt" hidden><strong>☁️ Synchronisation Google Drive</strong><p>Reconnecte ton compte Google pour reprendre la synchronisation. Tes cartes restent accessibles hors connexion.</p><button id="googlePromptButton" type="button">Se connecter avec Google</button><button id="googlePromptLater" type="button">Plus tard</button></div>
 
-<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.2.1</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
+<header><div class="top"><div class="brand-block"><img class="brand-icon" src="./absol-any-192-v3.png" width="48" height="48" alt="Logo Absol Ball"><div><h1>AbsoluTCG</h1><small>Ma collection Pokémon · V17.3</small></div></div><div id="headerActions"><div id="abQuickBar" role="group" aria-label="Sécurité et synchronisation"><button type="button" id="abDriveQuick" title="État Google Drive, cliquer pour connecter ou vérifier"><span id="abDriveDot" aria-hidden="true">●</span> <span id="abDriveLabel">Drive non connecté</span></button><button id="lockNow" type="button" title="Verrouiller AbsoluTCG" aria-label="Verrouiller">🔒</button></div><button type="button" id="apiQuotaButton" class="api-quota" title="Suivi du quota RapidAPI">📡 API : --</button><button class="p refresh-icon" id="btnRefresh" title="Choisir les extensions à actualiser" aria-label="Actualiser les cotations">↻</button></div></div></header>
 <nav id="nav">
 <button data-tab="dash" class="on"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="9" fill="#1c354c" stroke="#83afc8" stroke-width="1.5"/><path d="M10 26l6-7 6 4 8-12" fill="none" stroke="#91dfd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30h20" stroke="#64859c" stroke-width="1.5"/><circle cx="30" cy="11" r="2.3" fill="#d9f9ff"/></svg></span>Tableau de bord</button>
 <button data-tab="analysis"><span class="nav-art"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="27" rx="5" fill="#213a55" stroke="#a6c7dc" stroke-width="1.5"/><path d="M10 26v-7m7 7V12m7 14v-9" stroke="#8edbd5" stroke-width="3.4" stroke-linecap="round"/><circle cx="27" cy="26" r="6" fill="#172c44" stroke="#e4cf95" stroke-width="1.7"/><path d="M31 30l5 5" stroke="#e4cf95" stroke-width="2.2" stroke-linecap="round"/></svg></span>Analyse détaillée</button>
@@ -480,10 +480,17 @@ async function tgFindEpisode(setId){
  for(const nm of names){const j=await tg('/episodes?search='+encodeURIComponent(nm));const list=arr(j);
   const hit=list.find(e=>String(e.name).toLowerCase()===nm.toLowerCase());if(hit){map[setId]=hit.id;saveU(false);return hit.id}}
  throw new Error('extension introuvable chez TCGGO ('+(names.join(' / ')||setId)+') – saisis son ID dans Réglages')}
+/* V17.3 : éditions des séries Wizards. Illimitée par défaut, 1re édition et Oversized jamais retenues pour la carte standard. */
+const AB_WOTC=/^(base\d|basep|gym\d|neo\d|lc|ecard\d|si1|wp)$/i;
+const AB_FIRST=/(1st|first)[\s-]*ed|1re[\s-]*[ée]d|premi[eè]re[\s-]*[ée]dition|\bed(ition)?\.?\s*1\b/i;
+const AB_OVER=/oversize|jumbo|grand format/i;
+function abTgTxt(c){try{return Object.entries(c||{}).filter(([k,v])=>typeof v==='string'&&!/image|url|link|img/i.test(k)).map(([,v])=>v).join(' ').slice(0,400)}catch(e){return''}}
+function abTgKind(x){const t=[x?.txt,x?.name,x?.raw,x?.tcgid].join(' ');return AB_OVER.test(t)?'over':AB_FIRST.test(t)?'first':'std'}
+function abFrSuspect(setId,c,fr){return AB_WOTC.test(setId)&&!c.x&&c.tg&&c.tg.all>0&&fr>=6*c.tg.all&&fr-c.tg.all>=10}
 async function tgSetPrices(setId){
  const ep=await tgFindEpisode(setId);const out=[];
  for(let page=1;page<=8;page++){const j=await tg(`/episodes/${ep}/cards?per_page=100&page=${page}`);const list=arr(j);
-  for(const c of list){const cm=c.prices?.cardmarket||{};out.push({n:normN(c.card_number),raw:String(c.card_number??''),name:c.name||'',r:c.rarity||'',img:c.image||null,tcgid:c.tcgid||'',fr:cm.lowest_near_mint_FR??null,all:cm.lowest_near_mint??null,a7:cm['7d_average']??null,a30:cm['30d_average']??null,g:cm.graded||null,id:c.id})}
+  for(const c of list){const cm=c.prices?.cardmarket||{};out.push({txt:abTgTxt(c),n:normN(c.card_number),raw:String(c.card_number??''),name:c.name||'',r:c.rarity||'',img:c.image||null,tcgid:c.tcgid||'',fr:cm.lowest_near_mint_FR??null,all:cm.lowest_near_mint??null,a7:cm['7d_average']??null,a30:cm['30d_average']??null,g:cm.graded||null,id:c.id})}
   const pg=j.paging;if(!list.length||list.length<100||(pg&&pg.total&&page>=pg.total))break}
  return out}
 function smoothDays(){const v=parseInt(U.settings.frDays??7);return v>=1&&v<=30?v:7}
@@ -551,14 +558,16 @@ async function fetchSet(id,onStep){
  const d={id,name:s.name,abbr:s.abbreviation?.official||'',serie:s.serie?.name||'',release:s.releaseDate||'',total:s.cardCount?.total,official:s.cardCount?.official,cards:cards.filter(Boolean),at:new Date().toISOString(),ph:prevHist};
  // historique de prix par carte (1 point/jour) pour variation 7 j
  const t=today();for(const c of d.cards){const v=cmVal(c,false);/*TCGdex*/if(v==null)continue;const h=d.ph[c.id]||(d.ph[c.id]=[]);if(!h.length||h[h.length-1][0]!==t)h.push([t,v]);else h[h.length-1][1]=v;if(h.length>120)h.splice(0,h.length-120)}
- if((U.settings.tgKey||'').trim()){try{const tp=await tgSetPrices(id);const t2=today();d.fh=prev?.fh||{};let n=0;
+ if((U.settings.tgKey||'').trim()){try{const tp=await tgSetPrices(id);const t2=today();d.fh=prev?.fh||{};let n=0;const prevTg={};for(const o of prev?.cards||[])if(o.tg)prevTg[o.id]=o.tg.id;
    const used=new Set();const byN={};tp.forEach((x,i)=>{(byN[x.n]=byN[x.n]||[]).push(i)});
-   const link=(c,i)=>{used.add(i);const x=tp[i];c.tg={fr:x.fr,all:x.all,a7:x.a7,a30:x.a30,g:x.g,id:x.id,raw:x.raw,nm:x.name}};
-   for(const c of d.cards){const g=(byN[normN(c.n)]||[]).filter(i=>!used.has(i));if(g.length)link(c,g[0])}
+   const link=(c,i)=>{used.add(i);const x=tp[i];c.tg={fr:x.fr,all:x.all,a7:x.a7,a30:x.a30,g:x.g,id:x.id,raw:x.raw,nm:x.name,txt:x.txt,k:abTgKind(x)}};
+     const pick=g=>{if(g.length<2)return g[0];const std=g.filter(i=>abTgKind(tp[i])==='std');const P=std.length?std:g.filter(i=>abTgKind(tp[i])!=='over');const Q=P.length?P:g;if(Q.length>1&&AB_WOTC.test(id)){const pr=Q.filter(i=>tp[i].fr>0).sort((a,b)=>tp[a].fr-tp[b].fr);if(pr.length)return pr[0]}return Q[0]};
+   for(const c of d.cards){c.tgAlt=null;const g=(byN[normN(c.n)]||[]).filter(i=>!used.has(i));if(g.length){const i=pick(g);link(c,i);if(g.length>1)c.tgAlt=g.map(j=>({raw:tp[j].raw,nm:tp[j].name,fr:tp[j].fr,all:tp[j].all,k:abTgKind(tp[j]),on:j===i}))}}
    for(const c of d.cards){if(c.tg||/^\d+$/.test(c.n))continue;const i=tp.findIndex((x,j)=>!used.has(j)&&(new RegExp('[-_ ]'+c.n+'$','i').test(x.tcgid)||new RegExp('(^|[^A-Z])'+c.n+'([^A-Z]|$)').test(x.raw.toUpperCase())));if(i>=0)link(c,i)}
    d.extra=0;tp.forEach((x,i)=>{if(used.has(i))return;let nn=x.n;while(d.cards.some(c=>c.n===nn))nn+='b';d.cards.push({id:id+'-tg'+x.id,n:nn,name:x.name,r:x.r,img:x.img,imgFull:true,x:true,cm:null,tp:null,tg:{fr:x.fr,all:x.all,a7:x.a7,a30:x.a30,g:x.g,id:x.id,raw:x.raw,nm:x.name}});d.extra++});
    d.cards.sort((A,B)=>{const a=parseInt(A.n),b=parseInt(B.n);if(isNaN(a)&&isNaN(b))return A.n<B.n?-1:1;if(isNaN(a))return 1;if(isNaN(b))return-1;return a-b||(A.n<B.n?-1:1)});
-   for(const c of d.cards){const x=c.tg;if(!x||!(x.fr>0))continue;n++;const h=d.fh[c.id]||(d.fh[c.id]=[]);if(!h.length||h[h.length-1][0]!==t2)h.push([t2,x.fr]);else h[h.length-1][1]=x.fr;if(h.length>120)h.splice(0,h.length-120)}
+   for(const c of d.cards){if(c.tg&&prevTg[c.id]!=null&&prevTg[c.id]!==c.tg.id)delete d.fh[c.id]}
+     for(const c of d.cards){const x=c.tg;if(!x||!(x.fr>0))continue;n++;const h=d.fh[c.id]||(d.fh[c.id]=[]);if(!h.length||h[h.length-1][0]!==t2)h.push([t2,x.fr]);else h[h.length-1][1]=x.fr;if(h.length>120)h.splice(0,h.length-120)}
    d.tgAt=new Date().toISOString();d.tgN=n;d.tgErr=null}
   catch(e){d.tgErr=e.message;d.fh=prev?.fh||{};for(const c of d.cards){const o=prev?.cards.find(x=>x.id===c.id);if(o?.tg)c.tg=o.tg}for(const o of prev?.cards||[])if(o.x)d.cards.push(o);d.extra=(prev?.extra)||0;d.tgAt=prev?.tgAt;d.tgN=prev?.tgN}}
  if(!(U.settings.tgKey||'').trim()&&prev){const saved=abMergeSet(prev,d);C.data[id]=saved}else C.data[id]=d;saveC();
@@ -601,24 +610,18 @@ function ovActive(o){if(o?.ov==null)return false;const d=U.settings.ovDays??30;i
 function cote(setId,c,rev){
  const key=setId+'|'+c.n;const own=U.owned[key];
  if(!rev&&ovActive(own))return{v:own.ov,src:'manuelle',man:true};
- if(!rev&&!c.x&&frSmooth(C.data[setId]?.fh?.[c.id])==null){
-    // Fallback only when the primary has no FR NM history. Never choose a cheaper sibling.
-    // Exclude explicit oversized references; ambiguous siblings are not automatically trusted.
-    const siblings=abSiblings(C.data[setId],c).filter(x=>x.x&&frSmooth(C.data[setId]?.fh?.[x.id])!=null);
-    const standard=siblings.filter(x=>!/oversized|jumbo|grand format/i.test([x.name,x.r,x.tg?.nm,x.tg?.raw].join(' ')));
-    if(standard.length===1&&siblings.length===1){const x=standard[0];const r=cote(setId,x,false);
-      if(r.v!=null)return{...r,src:r.src+' · réf. n°'+x.n,shared:true};}
-  }
+ if(!rev&&!c.x&&frSmooth(C.data[setId]?.fh?.[c.id])==null){const sb=abSiblings(C.data[setId],c).filter(x=>x.x&&frSmooth(C.data[setId]?.fh?.[x.id])!=null);const st=sb.filter(x=>abTgKind({txt:[x.name,x.r,x.tg?.nm,x.tg?.raw,x.tg?.txt].join(' ')})==='std');if(st.length===1&&sb.length===1){const r=cote(setId,st[0],false);if(r.v!=null)return{...r,src:r.src+' · réf. n°'+st[0].n,shared:true}}}
  const vals=[];const srcs=[];const cm=cmVal(c,rev);
  const RA=rev?null:((/^(svp|mep)$/i.test(setId)&&frSmooth(C.data[setId]?.fh?.[c.id])!=null)?null:applyRule(setId,c,cm));
  const fr=rev?null:(RA?RA.v:frSmooth(C.data[setId]?.fh?.[c.id]));
- if(fr!=null){vals.push(fr);if(RA)srcs.push(RA.lbl);else{const nd=frWindow(C.data[setId]?.fh?.[c.id]).length;srcs.push(nd>1?'FR NM méd. '+nd+' j':'FR NM 1er prix')}}
+ const SUS=!rev&&abFrSuspect(setId,c,frSmooth(C.data[setId]?.fh?.[c.id]));
+   if(SUS){vals.push(c.tg.all);srcs.push('⚠ FR NM suspect ('+eur(fr)+') → toutes langues NM')}else if(fr!=null){vals.push(fr);if(RA)srcs.push(RA.lbl);else{const nd=frWindow(C.data[setId]?.fh?.[c.id]).length;srcs.push(nd>1?'FR NM méd. '+nd+' j':'FR NM 1er prix')}}
  if(!rev){const lim=new Date(Date.now()-60*864e5).toISOString().slice(0,10);const bySrc={};for(const o of U.obs)if(o.k===key&&o.d>=lim){(bySrc[o.s]=bySrc[o.s]||[]).push(o.p)}
   if(fr==null&&U.settings.useRef!==false&&/^(30th|30C-local)$/.test(setId)){const r=REF[normN(c.n)];if(r)for(const x of r){if(x[0]==='CM'&&cm!=null)continue;const val=x[2]==='USD'?x[1]*U.settings.usd:x[1];(bySrc['Réf:'+x[0]]=bySrc['Réf:'+x[0]]||[]).push(val)}}for(const s in bySrc){vals.push(median(bySrc[s]));srcs.push(s)}
   if(U.settings.tp&&c.tp){vals.push(c.tp*U.settings.usd);srcs.push('TCGp')}}
- const rule=RA?{name:RA.rule.name,txt:RA.txt}:null;
+ const rule=RA&&!SUS?{name:RA.rule.name,txt:RA.txt}:null;
  if(!vals.length){return{v:null,src:'Cote FR indisponible',warn:true,rule}}
- const v=median(vals);return{v,src:srcs.join('+')||'aucune',rule,warn:!!RA?.warn};
+ const v=median(vals);return{v,src:srcs.join('+')||'aucune',rule,warn:!!RA?.warn||SUS};
 }
 function var7(setId,c){const h=C.data[setId]?.ph?.[c.id];if(!h||h.length<2)return null;const last=h[h.length-1];const lim=new Date(Date.parse(last[0])-7*864e5).toISOString().slice(0,10);let ref=null;for(const p of h){if(p[0]<=lim)ref=p}if(!ref)ref=h[0];if(ref===last)return null;return(last[1]-ref[1])/ref[1]*100}
 function manualVal(it){return it.h?.length?it.h[it.h.length-1].v:null}
@@ -806,7 +809,9 @@ function openCard(k){
   if(cv.rule)t+=`4) Règle « <b>${esc(cv.rule.name)}</b> » : ${cv.rule.txt}<br>`;
   if(obs.length)t+=`5) Tes relevés manuels des 60 derniers jours sont ajoutés, puis on prend la médiane de l'ensemble.<br>`;
   t+=`→ Cote retenue : <b>${f(cv.v)}</b> <span class="badge">${esc(cv.src)}</span>`;
-  if(c.tg)t+=`<br><br>Pour info, toutes langues NM : ${f(c.tg.all)} · moy. ventes 7 j ${f(c.tg.a7)} · 30 j ${f(c.tg.a30)}<br><i>Écart avec Cardmarket en direct possible : TCGGO relève les prix plusieurs fois par jour, pas en temps réel.</i>`;
+  if(c.tgAlt?.length)t+=`<br><br><b>Références TCGGO du n°${esc(abBaseNum(c.n))}</b><br>`+c.tgAlt.map(a=>`${esc(a.raw)} ${esc(a.nm)} · ${a.k==='first'?'1re édition':a.k==='over'?'Oversized':'standard'} · FR NM ${f(a.fr)}${a.on?' <b>← retenue</b>':''}`).join('<br>');
+    if(c.tg&&abFrSuspect(sid,c,frSmooth(h)))t+=`<br><span class="warn">⚠ Prix FR NM ${f(frSmooth(h))} jugé suspect (plus de 6 fois le prix toutes langues) : prix toutes langues NM retenu provisoirement. Saisis une cote manuelle si besoin.</span>`;
+    if(c.tg)t+=`<br><br>Pour info, toutes langues NM : ${f(c.tg.all)} · moy. ventes 7 j ${f(c.tg.a7)} · 30 j ${f(c.tg.a30)}<br><i>Écart avec Cardmarket en direct possible : TCGGO relève les prix plusieurs fois par jour, pas en temps réel.</i>`;
   return t+`</div>`})()}
  ${obs.length?`<h3>Mes relevés (pris en compte 60 j)</h3><div class="hint">${obs.map(x=>`${x.d} · ${esc(x.s)} · ${eur(x.p)}`).join('<br>')}<br><label style="display:inline"><input type="checkbox" name="clrobs" style="width:auto"> supprimer mes relevés de cette carte</label></div>`:''}
  <div style="clear:both"></div>
@@ -1328,7 +1333,8 @@ $('btnTg').onclick=async()=>{const out=$('tgOut');out.textContent='Test en cours
  try{const id=U.active&&U.active!=='30C-local'?U.active:'30th';const ep=await tgFindEpisode(id);out.textContent='✅ Clé acceptée · extension '+id+' → épisode TCGGO '+ep+'\n';
   const p=await tgSetPrices(id);out.textContent+=p.length+' cartes reçues, '+p.filter(x=>x.fr>0).length+' avec un prix FR NM.';
   const d=C.data[id];if(d){const mine=new Set(d.cards.filter(c=>!c.x).map(c=>normN(c.n)));const extra=p.filter(x=>!mine.has(x.n));if(extra.length)out.textContent+='\n'+extra.length+' carte(s) absentes de TCGdex, ajoutées à l\'actualisation : '+extra.slice(0,12).map(x=>x.raw+' '+x.name).join(', ')+(extra.length>12?'…':'')}
-  const e=p.find(x=>x.n==='152');if(e)out.textContent+='\nExemple n°152 : FR NM '+eur(e.fr)+' · toutes langues '+eur(e.all);
+  const dup={};p.forEach(x=>{(dup[x.n]=dup[x.n]||[]).push(x)});const dd=Object.values(dup).filter(a=>a.length>1);if(dd.length)out.textContent+='\n'+dd.length+' numéro(s) avec plusieurs références TCGGO. Ex. : '+dd.slice(0,3).map(a=>a.map(x=>x.raw+' '+x.name+' ['+({first:'1re éd.',over:'oversized',std:'standard'})[abTgKind(x)]+'] FR '+eur(x.fr)).join(' / ')).join(' ; ');
+    const e=p.find(x=>x.n==='152');if(e)out.textContent+='\nExemple n°152 : FR NM '+eur(e.fr)+' · toutes langues '+eur(e.all);
   out.textContent+='\nRequêtes AbsoluTCG aujourd\'hui : '+tgCount().n+(U.settings.tgRemaining!=null?' · restantes : '+U.settings.tgRemaining:'');$('tgEp').value=ep}
  catch(e){out.textContent='❌ '+e.message+'\nVérifie que tu es bien abonné au plan gratuit de « Pokemon TCG API » sur RapidAPI et que la clé est complète.'}};
 
