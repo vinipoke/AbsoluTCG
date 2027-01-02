@@ -1,4 +1,4 @@
-/* AbsoluTCG V17.1 dashboard and interface. No pricing or Drive changes. */
+/* AbsoluTCG V17.2 dashboard and interface. No pricing or Drive changes. */
 (()=>{'use strict';
 const COLORS={cards:'#79b8df',sealed:'#bba4e7',graded:'#e6c77b'};
 const LABELS={cards:'Cartes',sealed:'Scellés',graded:'Gradées'};
